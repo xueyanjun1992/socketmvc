@@ -1,0 +1,109 @@
+package xim.core.config;
+
+import xim.core.filter.IFilter;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+
+public class DefaultXimConfig implements XIMConfig{
+    /**
+     * 是否开启websocket服务
+     *
+     * @return true开启
+     */
+    @Override
+    public boolean getEnableWs() {
+        return true;
+    }
+
+    /**
+     * 获取ws绑定ip
+     *
+     * @return ip
+     */
+    @Override
+    public String getWsIP() {
+        return null;
+    }
+
+    /**
+     * websocket 端口
+     *
+     * @return 端口
+     */
+    @Override
+    public int getWsPort() {
+        return 6790;
+    }
+
+    /**
+     * 获取websocket ssl配置
+     *
+     * @return ssl配置
+     */
+    @Override
+    public SSL getWsSsl() {
+        return null;
+    }
+
+    /**
+     * 是否开启TCP服务
+     *
+     * @return true开启
+     */
+    @Override
+    public boolean getEnableTcp() {
+        return true;
+    }
+
+    /**
+     * 获取tcp绑定ip
+     *
+     * @return ip
+     */
+    @Override
+    public String getTcpIP() {
+        return null;
+    }
+
+    /**
+     * tcp 端口
+     *
+     * @return 端口
+     */
+    @Override
+    public int getTcpPort() {
+        return 6791;
+    }
+
+    /**
+     * 获取tcp ssl配置
+     *
+     * @return ssl配置
+     */
+    @Override
+    public SSL getTcpSsl() {
+        return null;
+    }
+
+    /**
+     * 获取扫描处理器的包路径
+     *
+     * @return 包路径
+     */
+    @Override
+    public Set<String> getProcessorScanPackage() {
+        return new HashSet<>();
+    }
+
+    /**
+     * 获取过滤器
+     *
+     * @return
+     */
+    @Override
+    public Collection<IFilter> getFilters() {
+        return null;
+    }
+}

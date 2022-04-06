@@ -1,0 +1,47 @@
+package xim.core.processor.bean;
+
+
+import java.lang.reflect.InvocationTargetException;
+
+/**
+ * Created by xueyanjun on 2018/1/15.
+ * 存储请求类相关信息
+ */
+public class Processor<T> {
+
+    private String name;
+    /*class*/
+    private Class<T> clazz;
+    /*instance*/
+    private T instance;
+
+    public Processor(Class<T> tClass) throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
+        this.clazz = tClass;
+        this.instance = clazz.getDeclaredConstructor().newInstance();
+        this.name = this.clazz.getName();
+    }
+
+    public Class<T> getClazz() {
+        return clazz;
+    }
+
+    public void setClazz(Class<T> clazz) {
+        this.clazz = clazz;
+    }
+
+    public T getInstance() {
+        return instance;
+    }
+
+    public void setInstance(T instance) {
+        this.instance = instance;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+}

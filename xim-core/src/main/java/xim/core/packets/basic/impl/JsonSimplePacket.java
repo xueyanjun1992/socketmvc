@@ -1,0 +1,27 @@
+package xim.core.packets.basic.impl;
+
+import xim.core.packets.basic.JsonBasicPacket;
+import xim.core.packets.basic.Protocol;
+
+import java.io.Serial;
+import java.io.Serializable;
+
+public class JsonSimplePacket extends JsonBasicPacket implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = -9655453456889L;
+
+    public JsonSimplePacket(String textBody){
+        this.textBody = textBody;
+    }
+
+    @Override
+    public byte protocolVersion() {
+        return Protocol.JSON_SIMPLE_CONTENT.getVersion();
+    }
+
+    @Override
+    public String protocolName() {
+        return Protocol.JSON_SIMPLE_CONTENT.getName();
+    }
+}

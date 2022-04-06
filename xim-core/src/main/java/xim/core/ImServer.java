@@ -1,0 +1,124 @@
+package xim.core;
+
+import org.tio.server.TioServer;
+import org.tio.server.TioServerConfig;
+import org.tio.websocket.server.WsServerConfig;
+import org.tio.websocket.server.WsServerStarter;
+import xim.core.config.XIMConfig;
+import xim.core.filter.FilterHolder;
+import xim.core.filter.IFilter;
+import xim.core.processor.ProcessorMethodHolder;
+import xim.core.tcp.TcpMsgHandler;
+import xim.core.ws.WsMsgHandler;
+import java.lang.reflect.InvocationTargetException;
+import java.util.Collection;
+import java.util.Set;
+
+public class ImServer {
+
+    protected String name;
+
+    protected XIMConfig ximConfig;
+
+    protected TioServerConfig wsConfig = null;
+
+    protected TioServerConfig tcpConfig = null;
+
+    protected TioServer wsServer = null;
+
+    protected TioServer tcpServer = null;
+
+    public ImServer(XIMConfig ximConfig) {
+        this.ximConfig = ximConfig;
+        this.name = "xim-server";
+    }
+
+    public ImServer(String name, XIMConfig ximConfig) {
+        this.name = name;
+        this.ximConfig = ximConfig;
+    }
+
+    /**
+     * 启动xim server
+     * @throws Exception
+     */
+    public void start() throws Exception {
+
+        if (!ximConfig.getEnableWs() && !ximConfig.getEnableTcp()){
+            throw new RuntimeException("websocket 和 tcp 服务至少开启一个");
+        }
+
+        if (ximConfig.getEnableWs()){
+            // 配置 websocket server
+            WsServerConfig wsServerConfig = new WsServerConfig(ximConfig.getWsPort());
+            wsServerConfig.setBindIp(ximConfig.getWsIP());
+            WsServerStarter wsServer = new WsServerStarter(wsServerConfig,new WsMsgHandler());
+            wsConfig = wsServer.getTioServerConfig();
+            wsConfig.setName("xim-ws-server");
+
+            // 设置ssl
+            if (ximConfig.getWsSsl() != null){
+                XIMConfig.SSL wsSsl = ximConfig.getWsSsl();
+                wsConfig.useSsl(wsSsl.getKeyStoreFile(), wsSsl.getTrustStoreFile(), wsSsl.getPassword());
+            }
+            this.wsServer =  wsServer.getTioServer();
+            wsServer.start();
+        }
+
+        if (ximConfig.getEnableTcp()){
+            // 配置 tcp server
+            tcpConfig = new TioServerConfig("xim-tcp-server", new TcpMsgHandler(), null);
+            // 设置ssl
+            if (ximConfig.getTcpSsl() != null){
+                XIMConfig.SSL tcpSsl = ximConfig.getTcpSsl();
+                tcpConfig.useSsl(tcpSsl.getKeyStoreFile(), tcpSsl.getTrustStoreFile(), tcpSsl.getPassword());
+            }
+            TioServer tcpServer = new TioServer(tcpConfig);
+            this.tcpServer = tcpServer;
+            tcpServer.start(ximConfig.getTcpIP(), ximConfig.getTcpPort());
+        }
+
+        if (tcpConfig != null && wsConfig != null){
+            tcpConfig.share(wsConfig);
+        }
+
+        // 初始化过滤器链条
+        Collection<IFilter> filters = ximConfig.getFilters();
+        if (filters != null && !filters.isEmpty()){
+            FilterHolder.addAll(filters);
+        }
+        // 初始化业务处理器
+        try {
+            Set<String> packages = ximConfig.getProcessorScanPackage();
+            packages.add("xim.core.processor");
+            ProcessorMethodHolder.init(packages);
+        } catch (InvocationTargetException | NoSuchMethodException | InstantiationException | IllegalAccessException e) {
+            e.printStackTrace();
+            throw new RuntimeException(e);
+        }
+        XIM.addImServer(this);
+    }
+
+
+    /**
+     * 关闭xim server
+     * @param wsStop 是否关闭websocket server
+     * @param tcpStop 是否关闭tcp server
+     */
+    public void stop(boolean wsStop,boolean tcpStop){
+
+        if (wsStop && wsServer != null){
+            wsServer.stop();
+        }
+        if (tcpStop && tcpServer != null){
+            tcpServer.stop();
+        }
+
+        XIM.delImServer(this);
+    }
+
+    public void stop(){
+        stop(true,true);
+    }
+
+}

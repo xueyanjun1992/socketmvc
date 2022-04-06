@@ -1,0 +1,130 @@
+package xim.core.ws;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.tio.core.ChannelContext;
+import org.tio.core.TioConfig;
+import org.tio.core.intf.Packet;
+import org.tio.http.common.HttpRequest;
+import org.tio.http.common.HttpResponse;
+import org.tio.websocket.common.WsRequest;
+import org.tio.websocket.common.WsResponse;
+import org.tio.websocket.common.WsSessionContext;
+import org.tio.websocket.server.handler.IWsMsgHandler;
+import xim.core.adapter.ImComponentAdapter;
+import xim.core.context.ImChannelContext;
+import xim.core.context.ThreadImContextHandler;
+import xim.core.filter.AntPathFilterChain;
+import xim.core.packets.IOPacket;
+import xim.core.packets.ErrorPacket;
+import xim.core.packets.SocketClosePacket;
+import xim.core.packets.WsHandshakePacket;
+import xim.core.packets.basic.IPacket;
+
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.Objects;
+
+public class WsMsgHandler implements IWsMsgHandler {
+
+    Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    @Override
+    public HttpResponse handshake(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) throws Exception {
+        WsHandshakePacket imWsHandshakePacket = new WsHandshakePacket(httpRequest, httpResponse, channelContext);
+        ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        context.setPacket(imWsHandshakePacket);
+        ThreadImContextHandler.set(context);
+        // 构造过滤器器链条，并开始执行链条内的任务
+        AntPathFilterChain filterChain = new AntPathFilterChain(ImComponentAdapter.getFilters());
+        try {
+            filterChain.doFilter(context,null);
+        }catch (Exception e){
+            // 有异常捕获，代表拒绝握手
+            logger.error("An exception occurred in the websocket handshake ===>",e);
+            return null;
+        }finally {
+            ThreadImContextHandler.remove();
+        }
+        // 直接允许握手
+        return httpResponse;
+    }
+
+    @Override
+    public void onAfterHandshaked(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) throws Exception {
+        WsHandshakePacket imWsHandshakePacket = new WsHandshakePacket(httpRequest, httpResponse, channelContext);
+        imWsHandshakePacket.setHandshakeFlag((byte) 1);
+        ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        context.setPacket(imWsHandshakePacket);
+        ThreadImContextHandler.set(context);
+        // 构造过滤器器链条，并开始执行链条内的任务
+        AntPathFilterChain filterChain = new AntPathFilterChain(ImComponentAdapter.getFilters());
+        try {
+            filterChain.doFilter(context,null);
+        }catch (Exception e){
+            logger.error("An exception occurred in the websocket after handshake ===>",e);
+            context.send(new ErrorPacket(e));
+        }finally {
+            ThreadImContextHandler.remove();
+        }
+    }
+
+    /**
+     * 字节消息（binaryType = arraybuffer）过来后会走这个方法
+     */
+    @Override
+    public Object onBytes(WsRequest wsRequest, byte[] bytes, ChannelContext channelContext) throws Exception {
+//       WsSessionContext wsSessionContext = (WsSessionContext) channelContext.get();
+//       HttpRequest httpRequest = wsSessionContext.getHandshakeRequest();//获取websocket握手包
+        ByteBuffer buffer = ByteBuffer.wrap(bytes);
+        IPacket imPacket = IPacket.fromByteBuffer(buffer);
+
+        ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        context.setPacket(imPacket);
+        ThreadImContextHandler.set(context);
+        // 构造过滤器器链条，并开始执行链条内的任务
+        AntPathFilterChain filterChain = new AntPathFilterChain(ImComponentAdapter.getFilters());
+        try {
+            filterChain.doFilter(context,null);
+        }catch (Exception e){
+            logger.error("An exception occurred in the filter chain ===>",e);
+            return WsResponse.fromBytes(IPacket.toByteBuffer(new ErrorPacket(e)).array());
+        }finally {
+            ThreadImContextHandler.remove();
+        }
+        return null;
+    }
+
+    /**
+     * 当客户端发close flag时，会走这个方法
+     */
+    @Override
+    public Object onClose(WsRequest wsRequest, byte[] bytes, ChannelContext channelContext) throws Exception {
+        ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        SocketClosePacket packet = new SocketClosePacket();
+        context.close();
+        return WsResponse.fromBytes(IPacket.toByteBuffer(packet).array());
+    }
+
+    /*
+     * 字符消息（binaryType = blob）过来后会走这个方法
+     */
+    @Override
+    public Object onText(WsRequest wsRequest, String text, ChannelContext channelContext) throws Exception {
+        ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        context.close();
+        return WsResponse.fromText("暂不支持", StandardCharsets.UTF_8.name());
+    }
+
+    @Override
+    public WsResponse encodeSubProtocol(Packet packet, TioConfig tioConfig, ChannelContext channelContext) {
+        IOPacket ioPacket = (IOPacket) packet;
+        byte[] array = null;
+        try {
+           array = IPacket.toByteBuffer(ioPacket.getPacket()).array();
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        return WsResponse.fromBytes(array);
+    }
+}

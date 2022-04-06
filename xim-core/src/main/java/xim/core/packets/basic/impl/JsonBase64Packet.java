@@ -1,0 +1,24 @@
+package xim.core.packets.basic.impl;
+
+import org.tio.websocket.common.util.BASE64Util;
+import xim.core.packets.basic.JsonBasicPacket;
+import xim.core.packets.basic.Protocol;
+
+public class JsonBase64Packet extends JsonBasicPacket {
+
+    public JsonBase64Packet(String textBody, String base64BinBody){
+        this.textBody = textBody;
+        this.binBody = BASE64Util.base64ToByteArray(base64BinBody);
+    }
+
+    @Override
+    public byte protocolVersion() {
+        return Protocol.JSON_TEXT_BASE64_CONTENT.getVersion();
+    }
+
+    @Override
+    public String protocolName() {
+        return Protocol.JSON_TEXT_BASE64_CONTENT.getName();
+    }
+
+}
