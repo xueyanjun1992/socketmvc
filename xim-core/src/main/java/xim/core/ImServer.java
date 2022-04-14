@@ -4,6 +4,8 @@ import org.tio.server.TioServer;
 import org.tio.server.TioServerConfig;
 import org.tio.websocket.server.WsServerConfig;
 import org.tio.websocket.server.WsServerStarter;
+import xim.core.codec.IPacketCodec;
+import xim.core.codec.ProtocolCodecHolder;
 import xim.core.config.XIMConfig;
 import xim.core.filter.FilterHolder;
 import xim.core.filter.IFilter;
@@ -87,6 +89,12 @@ public class ImServer {
         if (filters != null && !filters.isEmpty()){
             FilterHolder.addAll(filters);
         }
+        // 初始化数据包编解码器
+        Collection<IPacketCodec> packetCodecs = ximConfig.getPacketCodecs();
+        if (packetCodecs != null && !packetCodecs.isEmpty()){
+            ProtocolCodecHolder.addAll(packetCodecs);
+        }
+
         // 初始化业务处理器
         try {
             Set<String> packages = ximConfig.getProcessorScanPackage();

@@ -1,5 +1,6 @@
 package xim.core.config;
 
+import xim.core.codec.IPacketCodec;
 import xim.core.filter.IFilter;
 
 import java.util.Collection;
@@ -63,6 +64,12 @@ public interface XIMConfig {
      * @return Filters
      */
     Collection<IFilter> getFilters();
+
+    /**
+     * 获取数据包编解码器
+     * @return Codecs
+     */
+    Collection<IPacketCodec> getPacketCodecs();
 
     /**
      * SSL配置项目

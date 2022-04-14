@@ -1,6 +1,8 @@
 package xim.core.codec;
 
 import xim.core.packets.basic.Protocol;
+
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -17,6 +19,17 @@ public class ProtocolCodecHolder {
         protocolCodecMap.put(protocolVersion,protocolCodec);
     }
 
+    public static void add(IPacketCodec protocolCodec){
+        protocolCodecMap.put(protocolCodec.protocolVersion(),protocolCodec);
+    }
+
+
+    public static void addAll(Collection<IPacketCodec> protocolCodecs){
+        for (IPacketCodec protocolCodec : protocolCodecs) {
+            add(protocolCodec);
+        }
+    }
+
     public static IPacketCodec get(Byte protocolVersion){
         return protocolCodecMap.get(protocolVersion);
     }
@@ -27,8 +40,8 @@ public class ProtocolCodecHolder {
 
     static {
         protocolCodecMap.put(Protocol.JSON_SIMPLE_CONTENT.getVersion(), new JsonSimpleContentCodec());
-//        protocolCodecMap.put(Protocol.JSON_TEXT_HEX_CONTENT.getVersion(), new JsonTextHexContentParser());
-//        protocolCodecMap.put(Protocol.JSON_TEXT_BASE64_CONTENT.getVersion(), new JsonTextBase64ContentParser());
-//        protocolCodecMap.put(Protocol.JSON_TEXT_BIN_CONTENT.getVersion(), new JsonTextBinContentParser());
+        protocolCodecMap.put(Protocol.JSON_TEXT_HEX_CONTENT.getVersion(), new JsonTextHexContentCodec());
+        protocolCodecMap.put(Protocol.JSON_TEXT_BASE64_CONTENT.getVersion(), new JsonTextBase64ContentCodec());
+        protocolCodecMap.put(Protocol.JSON_TEXT_BIN_CONTENT.getVersion(), new JsonTextBinContentCodec());
     }
 }

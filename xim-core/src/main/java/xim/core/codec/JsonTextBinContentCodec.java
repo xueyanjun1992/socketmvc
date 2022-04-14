@@ -1,8 +1,13 @@
 package xim.core.codec;
 
 import xim.core.packets.basic.IPacket;
+import xim.core.packets.basic.Protocol;
+import xim.core.packets.basic.impl.JsonBinPacket;
+import xim.core.util.BytesUtils;
+import xim.core.util.JsonKit;
 
 import java.nio.ByteBuffer;
+import java.util.Optional;
 
 public class JsonTextBinContentCodec implements IPacketCodec{
 
@@ -15,10 +20,8 @@ public class JsonTextBinContentCodec implements IPacketCodec{
      * @return packet
      */
     @Override
-    public IPacket decode(ByteBuffer buffer) {
-        int position = buffer.position();
-        int limit = buffer.limit();
-        int readableLength = limit-position;
+    public JsonBinPacket decode(ByteBuffer buffer) {
+        int readableLength = getBufferReadableLength(buffer);
         // 数据包可读长度小于5，证明数据不够（5代表协议头部有5bytes,1byte协议版本号码，4byte报文内容的长度）
         if (readableLength < HEADER_LENGTH){
             return null;
@@ -34,26 +37,15 @@ public class JsonTextBinContentCodec implements IPacketCodec{
         //收到的数据是否足够组包
         int isDataEnough = readableLength - neededLength;
 
-        if (isDataEnough < 0) {
-            return null;
-        } else { //组包成功
-            IPacket imPacket;
+        if (isDataEnough > 0) { //组包成功
             byte[] textBodyBytes = new byte[textBodyLen];
             buffer.get(textBodyBytes);
             byte[] binBodyBytes = new byte[binBodyLen];
             buffer.get(binBodyBytes);
-
-            ByteBuffer packetBuffer = ByteBuffer.allocate(neededLength);
-            packetBuffer.put(version);
-            packetBuffer.putInt(textBodyLen);
-            packetBuffer.putInt(binBodyLen);
-            packetBuffer.put(textBodyBytes);
-            packetBuffer.put(binBodyBytes);
-
-            imPacket = IPacket.fromByteBuffer(packetBuffer);
-
-            return imPacket;
+            return new JsonBinPacket(BytesUtils.bytesToString(textBodyBytes),binBodyBytes);
         }
+
+        return null;
 
     }
 
@@ -65,6 +57,31 @@ public class JsonTextBinContentCodec implements IPacketCodec{
      */
     @Override
     public ByteBuffer encode(IPacket packet) {
-        return IPacket.toByteBuffer(packet);
+        byte version = packet.protocolVersion();
+        byte[] textBodyBytes = JsonKit.toJsonBytes(packet.getTextBodyAsObject());
+        byte[] binBodyAsBytes = Optional.ofNullable(packet.getBinBodyAsBytes()).orElse(new byte[0]);
+        // 4byte 文本段正文长度
+        int textBodyLength = textBodyBytes.length;
+        // 4byte 二进制段正文长度
+        int binBodyLength = binBodyAsBytes.length;
+
+        int allLength = HEADER_LENGTH + textBodyLength + binBodyLength;
+        ByteBuffer buffer = ByteBuffer.allocate(allLength);
+        buffer.put(version);  // 1byte协议版本号
+        buffer.putInt(textBodyLength); // 4byte 文本段正文长度
+        buffer.putInt(binBodyLength); // 4byte 二进制段正文长度
+        buffer.put(textBodyBytes); // n byte 文本段正文
+        buffer.put(binBodyAsBytes); // n byte 二进制段正文
+        return buffer;
+    }
+
+    /**
+     * 当前解析器所属协议
+     *
+     * @return 协议对象
+     */
+    @Override
+    public byte protocolVersion() {
+        return Protocol.JSON_TEXT_BIN_CONTENT.getVersion();
     }
 }

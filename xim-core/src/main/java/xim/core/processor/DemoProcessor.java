@@ -6,7 +6,6 @@ import xim.core.processor.annotation.ImCommand;
 import xim.core.processor.annotation.ImProcessor;
 import xim.core.processor.annotation.ImResponse;
 import xim.core.processor.annotation.ImParam;
-
 import java.io.File;
 import java.util.HashMap;
 import java.util.List;

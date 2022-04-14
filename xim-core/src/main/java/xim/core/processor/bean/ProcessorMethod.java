@@ -33,7 +33,7 @@ public class ProcessorMethod {
         this.method = method;
         this.params = params;
         this.returnObj = returnObj;
-        this.name = this.processor.getName() + "@" + this.method.getName();
+        this.name = this.processor.getName() + "#" + this.method.getName();
     }
 
     private static List<ProcessorMethodParam> getMethodParams(Method method){

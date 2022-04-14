@@ -27,7 +27,7 @@ public class TcpMsgHandler implements TioServerHandler {
      * 消息体结构：   对象的json串的byte[]
      */
     @Override
-    public IOPacket decode(ByteBuffer buffer, int limit, int position, int readableLength, ChannelContext channelContext) throws TioDecodeException {
+    public IOPacket decode(ByteBuffer buffer, int limit, int position, int readableLength, ChannelContext channelContext) {
         //提醒：buffer的开始位置并不一定是0，应用需要从buffer.position()开始读取数据
         //收到的数据组不了业务包，则返回null以告诉框架数据不够
         if (readableLength < 1){
@@ -62,7 +62,7 @@ public class TcpMsgHandler implements TioServerHandler {
      * 处理消息
      */
     @Override
-    public void handler(Packet packet, ChannelContext channelContext) throws Exception {
+    public void handler(Packet packet, ChannelContext channelContext) {
         IOPacket ioPacket = (IOPacket) packet;
         IPacket imPacket = ioPacket.getPacket();
 

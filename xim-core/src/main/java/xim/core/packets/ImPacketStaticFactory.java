@@ -8,12 +8,10 @@ import xim.core.packets.biz.ImMultiFile;
 import xim.core.util.JsonKit;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
-public class ImPacketFactory {
+public class ImPacketStaticFactory {
 
     public static JsonBasicPacket createSimplePacket(Object textBody){
         return new JsonSimplePacket(JsonKit.toJSONString(textBody));

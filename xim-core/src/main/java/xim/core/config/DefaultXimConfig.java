@@ -1,5 +1,6 @@
 package xim.core.config;
 
+import xim.core.codec.IPacketCodec;
 import xim.core.filter.IFilter;
 
 import java.util.Collection;
@@ -104,6 +105,16 @@ public class DefaultXimConfig implements XIMConfig{
      */
     @Override
     public Collection<IFilter> getFilters() {
+        return null;
+    }
+
+    /**
+     * 获取数据包编解码器
+     *
+     * @return Codecs
+     */
+    @Override
+    public Collection<IPacketCodec> getPacketCodecs() {
         return null;
     }
 }

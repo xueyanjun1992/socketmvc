@@ -1,6 +1,11 @@
 package xim.core.codec;
 
 import xim.core.packets.basic.IPacket;
+import xim.core.packets.basic.Protocol;
+import xim.core.packets.basic.TextBodyObject;
+import xim.core.packets.basic.impl.JsonSimplePacket;
+import xim.core.util.BytesUtils;
+import xim.core.util.JsonKit;
 import java.nio.ByteBuffer;
 
 public class JsonSimpleContentCodec implements IPacketCodec{
@@ -14,7 +19,7 @@ public class JsonSimpleContentCodec implements IPacketCodec{
      * @return packet
      */
     @Override
-    public IPacket decode(ByteBuffer buffer) {
+    public JsonSimplePacket decode(ByteBuffer buffer) {
         int position = buffer.position();
         int limit = buffer.limit();
         int readableLength = limit-position;
@@ -36,17 +41,10 @@ public class JsonSimpleContentCodec implements IPacketCodec{
             return null;
         } else { //组包成功
             IPacket imPacket;
-            byte[] dst = new byte[bodyLen];
-            buffer.get(dst);
+            byte[] bodyBytes = new byte[bodyLen];
+            buffer.get(bodyBytes);
 
-            ByteBuffer packetBuffer = ByteBuffer.allocate(neededLength);
-            packetBuffer.put(version);
-            packetBuffer.putInt(bodyLen);
-            packetBuffer.put(dst);
-            packetBuffer.rewind();
-            imPacket = IPacket.fromByteBuffer(packetBuffer);
-
-            return imPacket;
+            return new JsonSimplePacket(BytesUtils.bytesToString(bodyBytes));
         }
 
     }
@@ -59,7 +57,29 @@ public class JsonSimpleContentCodec implements IPacketCodec{
      */
     @Override
     public ByteBuffer encode(IPacket packet) {
-        // simple 协议还需要加 4 byte 正文内容长度 （为了兼容tcp收发，防止半包与粘包）
-        return IPacket.toByteBuffer(packet);
+        byte version = packet.protocolVersion();
+        TextBodyObject textBodyAsJSON = packet.getTextBodyAsObject();
+        byte[] bodyBytes = JsonKit.toJsonBytes(textBodyAsJSON);
+        int bodyLength = bodyBytes.length;
+
+        // 总长度 = 1byte协议版本号 + 4byte正文长度 + n byte 正文内容
+        int allLength = HEADER_LENGTH +bodyLength;
+
+        ByteBuffer buffer = ByteBuffer.allocate(allLength);
+        buffer.put(version); // 1byte协议版本号
+        buffer.putInt(bodyLength); // 4 byte 正文长度
+        buffer.put(bodyBytes); // n byte 正文内容
+        buffer.rewind();
+        return buffer;
+    }
+
+    /**
+     * 当前解析器所属协议
+     *
+     * @return 协议对象
+     */
+    @Override
+    public byte protocolVersion() {
+        return Protocol.JSON_SIMPLE_CONTENT.getVersion();
     }
 }
