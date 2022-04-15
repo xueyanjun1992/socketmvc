@@ -10,11 +10,11 @@ import org.tio.core.Node;
 import org.tio.core.Tio;
 import xim.core.packets.IOPacket;
 import xim.core.packets.basic.impl.JsonSimplePacket;
-import xim.core.principal.server.Const;
+
 
 public class XimClientStarter {
     //服务器节点
-    public static Node serverNode = new Node(Const.SERVER, Const.PORT);
+    public static Node serverNode = new Node(null, 6789);
 
     //handler, 包括编码、解码、消息处理
     public static TioClientHandler tioClientHandler = new XimClientHandler();
@@ -35,7 +35,7 @@ public class XimClientStarter {
      * 启动程序入口
      */
     public static void main(String[] args) throws Exception {
-        clientTioConfig.setHeartbeatTimeout(Const.TIMEOUT);
+        clientTioConfig.setHeartbeatTimeout(10000);
         tioClient = new TioClient(clientTioConfig);
         clientChannelContext = tioClient.connect(serverNode);
         //连上后，发条消息玩玩

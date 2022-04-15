@@ -41,7 +41,7 @@ public class WsMsgHandler implements IWsMsgHandler {
             filterChain.doFilter(context,null);
         }catch (Exception e){
             // 有异常捕获，代表拒绝握手
-            logger.error("An exception occurred in the websocket handshake ===>",e);
+            printErr("An exception occurred in the websocket handshake ===>",e);
             return null;
         }finally {
             ThreadImContextHandler.remove();
@@ -62,7 +62,7 @@ public class WsMsgHandler implements IWsMsgHandler {
         try {
             filterChain.doFilter(context,null);
         }catch (Exception e){
-            logger.error("An exception occurred in the websocket after handshake ===>",e);
+            printErr("An exception occurred in the websocket after handshake ===>",e);
             context.send(new ErrorPacket(e));
         }finally {
             ThreadImContextHandler.remove();
@@ -87,7 +87,7 @@ public class WsMsgHandler implements IWsMsgHandler {
         try {
             filterChain.doFilter(context,null);
         }catch (Exception e){
-            logger.error("An exception occurred in the filter chain ===>",e);
+            printErr("An exception occurred in the filter chain ===>",e);
             return WsResponse.fromBytes(IPacket.toByteBuffer(new ErrorPacket(e)).array());
         }finally {
             ThreadImContextHandler.remove();
@@ -127,4 +127,20 @@ public class WsMsgHandler implements IWsMsgHandler {
         }
         return WsResponse.fromBytes(array);
     }
+
+
+    /**
+     * 打印异常
+     * @param msg 异常信息
+     * @param e ex
+     */
+    private void printErr(String msg, Exception e){
+        if (logger.isErrorEnabled()) {
+            logger.error(msg,e);
+        } else {
+            System.err.println(msg);
+            e.printStackTrace(System.err);
+        }
+    }
+
 }

@@ -7,15 +7,23 @@ import org.tio.websocket.server.WsServerStarter;
 import xim.core.codec.IPacketCodec;
 import xim.core.codec.ProtocolCodecHolder;
 import xim.core.config.XIMConfig;
+import xim.core.context.ImServerContext;
 import xim.core.filter.FilterHolder;
 import xim.core.filter.IFilter;
 import xim.core.processor.ProcessorMethodHolder;
+import xim.core.tcp.TcpServer;
 import xim.core.tcp.TcpMsgHandler;
 import xim.core.ws.WsMsgHandler;
+import xim.core.ws.WsServer;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.Set;
 
+/**
+ * im服务启动类
+ * @author xueyanjun
+ */
 public class ImServer {
 
     protected String name;
@@ -30,6 +38,8 @@ public class ImServer {
 
     protected TioServer tcpServer = null;
 
+    protected ImServerContext serverContext = null;
+
     public ImServer(XIMConfig ximConfig) {
         this.ximConfig = ximConfig;
         this.name = "xim-server";
@@ -40,9 +50,17 @@ public class ImServer {
         this.ximConfig = ximConfig;
     }
 
+    public String getName() {
+        return name;
+    }
+
+    public ImServerContext getServerContext() {
+        return serverContext;
+    }
+
     /**
      * 启动xim server
-     * @throws Exception
+     * @throws Exception ex
      */
     public void start() throws Exception {
 
@@ -54,7 +72,7 @@ public class ImServer {
             // 配置 websocket server
             WsServerConfig wsServerConfig = new WsServerConfig(ximConfig.getWsPort());
             wsServerConfig.setBindIp(ximConfig.getWsIP());
-            WsServerStarter wsServer = new WsServerStarter(wsServerConfig,new WsMsgHandler());
+            WsServerStarter wsServer = new WsServer(wsServerConfig,new WsMsgHandler());
             wsConfig = wsServer.getTioServerConfig();
             wsConfig.setName("xim-ws-server");
 
@@ -75,7 +93,7 @@ public class ImServer {
                 XIMConfig.SSL tcpSsl = ximConfig.getTcpSsl();
                 tcpConfig.useSsl(tcpSsl.getKeyStoreFile(), tcpSsl.getTrustStoreFile(), tcpSsl.getPassword());
             }
-            TioServer tcpServer = new TioServer(tcpConfig);
+            TioServer tcpServer = new TcpServer(tcpConfig);
             this.tcpServer = tcpServer;
             tcpServer.start(ximConfig.getTcpIP(), ximConfig.getTcpPort());
         }
@@ -104,7 +122,8 @@ public class ImServer {
             e.printStackTrace();
             throw new RuntimeException(e);
         }
-        XIM.addImServer(this);
+
+        XIM.serverContext = this.serverContext = new ImServerContext(this,Optional.ofNullable(this.tcpConfig).orElse(this.wsConfig));
     }
 
 
@@ -121,8 +140,7 @@ public class ImServer {
         if (tcpStop && tcpServer != null){
             tcpServer.stop();
         }
-
-        XIM.delImServer(this);
+        XIM.serverContext = this.serverContext = null;
     }
 
     public void stop(){

@@ -1,0 +1,146 @@
+package xim.core.context;
+
+import org.tio.core.ChannelContext;
+import org.tio.core.Tio;
+import org.tio.core.TioConfig;
+import org.tio.utils.lock.ListWithLock;
+import org.tio.utils.lock.ReadLockHandler;
+import org.tio.utils.lock.SetWithLock;
+import org.tio.utils.lock.WriteLockHandler;
+import xim.core.ImServer;
+import xim.core.packets.basic.IPacket;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * im服务上下文
+ * @author xueyanjun
+ */
+public class ImServerContext {
+
+    public ImServer server;
+
+    public TioConfig config;
+
+    public ImServerContext(ImServer server, TioConfig config) {
+        this.server = server;
+        this.config = config;
+    }
+
+    public Object getAttr(String key) {
+        return config.getAttribute(key);
+    }
+
+
+    public Object setAttr(String key, Object val) {
+        config.setAttribute(key,val);
+        return val;
+    }
+
+    public TioConfig getConfig() {
+        return config;
+    }
+
+    private String getType() {
+        return server.getName();
+    }
+
+    protected IContext getImContext(ChannelContext context){
+        return new ImChannelContext(context,getType());
+    }
+
+    protected List<IContext> getImContext(SetWithLock<ChannelContext> contexts){
+        List<IContext> imContext = new ArrayList<>(contexts.size());
+        contexts.handle((ReadLockHandler<Set<ChannelContext>>) channelContexts -> {
+            for (ChannelContext channelContext : channelContexts) {
+                imContext.add(getImContext(channelContext));
+            }
+        });
+        return imContext;
+    }
+
+
+    public List<IContext> getByUser(String user){
+        SetWithLock<ChannelContext> contexts = Tio.getByUserid(config, user);
+        return getImContext(contexts);
+    }
+
+    public ListWithLock<IContext> getByUserWithLock(String user){
+       return new ListWithLock<>(getByUser(user));
+    }
+
+    public List<IContext> getByGroup(String group){
+        SetWithLock<ChannelContext> contexts = Tio.getByGroup(config, group);
+        return getImContext(contexts);
+    }
+
+    public ListWithLock<IContext> getByGroupWithLock(String group){
+        return new ListWithLock<>(getByGroup(group));
+    }
+
+    public void send(ListWithLock<IContext> contexts,IPacket packet) {
+        contexts.handle((ReadLockHandler<List<IContext>>) iContexts -> {
+            for (IContext context : iContexts) {
+                send(context,packet);
+            }
+        });
+    }
+
+    public void send(IContext context,IPacket packet){
+        context.send(packet);
+    }
+
+    public void sendToUser(String user, IPacket packet) {
+        send(getByUserWithLock(user),packet);
+    }
+
+    public void sendToGroup(String group, IPacket packet) {
+        send(getByGroupWithLock(group),packet);
+    }
+
+    public void bindUser(IContext context,String user) {
+        context.bindUser(user);
+    }
+
+    public void bindGroup(IContext context,String group) {
+        context.bindGroup(group);
+    }
+
+    public void unbindUser(IContext context,String user) {
+        context.unbindUser(user);
+    }
+
+    public void unbindUser(String user) {
+        ListWithLock<IContext> userWithLock = getByUserWithLock(user);
+        userWithLock.handle((WriteLockHandler<List<IContext>>) iContexts -> {
+            for (IContext iContext : iContexts) {
+                unbindUser(iContext,user);
+            }
+        });
+    }
+
+    public void unbindGroup(IContext context,String group) {
+        context.unbindGroup(group);
+    }
+
+    public void unbindGroup(String group,String user) {
+        ListWithLock<IContext> userWithLock = getByGroupWithLock(user);
+        userWithLock.handle((ReadLockHandler<List<IContext>>) iContexts -> {
+            for (IContext iContext : iContexts) {
+                unbindGroup(iContext,group);
+            }
+        });
+    }
+
+
+    public boolean getUserIsOnline(String user) {
+        return !getByUser(user).isEmpty();
+    }
+
+
+    public void close(IContext context) {
+        context.close();
+    }
+
+}

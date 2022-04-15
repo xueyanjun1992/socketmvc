@@ -36,11 +36,11 @@ public sealed interface IPacket extends IProtocolPacket,ICommandPacket permits J
         return null;
     }
 
-    public static IPacket fromByteBuffer(ByteBuffer buffer){
+    static IPacket fromByteBuffer(ByteBuffer buffer){
         return ImComponentAdapter.identifyCodec(buffer).decode(buffer);
     }
 
-    public static ByteBuffer toByteBuffer(IPacket packet){
+    static ByteBuffer toByteBuffer(IPacket packet){
         return ImComponentAdapter.identifyCodec(packet).encode(packet);
     }
 

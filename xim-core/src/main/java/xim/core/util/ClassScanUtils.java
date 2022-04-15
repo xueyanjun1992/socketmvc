@@ -71,7 +71,7 @@ public class ClassScanUtils {
                         while (jarEntries.hasMoreElements()) {
                             JarEntry jarEntry = jarEntries.nextElement();
                             String jarEntryName = jarEntry.getName();
-                            if (jarEntryName.endsWith(".class")) {
+                            if (jarEntryName.startsWith(packageName) && jarEntryName.endsWith(".class")) {
                                 String className = jarEntryName.substring(0, jarEntryName.lastIndexOf(".")).replaceAll("/", ".");
                                 Class<?> cls = Class.forName(className);
                                 if (cls.isAnnotationPresent(annotationClass)) {

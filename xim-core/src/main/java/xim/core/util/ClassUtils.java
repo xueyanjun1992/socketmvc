@@ -1,8 +1,5 @@
 package xim.core.util;
 
-import xim.core.packets.basic.IPacket;
-import xim.core.packets.basic.impl.JsonSimplePacket;
-
 public class ClassUtils {
 
 

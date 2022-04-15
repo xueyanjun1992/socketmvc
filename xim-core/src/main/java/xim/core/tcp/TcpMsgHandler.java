@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tio.core.ChannelContext;
 import org.tio.core.TioConfig;
-import org.tio.core.exception.TioDecodeException;
 import org.tio.core.intf.Packet;
 import org.tio.server.intf.TioServerHandler;
 import xim.core.adapter.ImComponentAdapter;
@@ -34,7 +33,7 @@ public class TcpMsgHandler implements TioServerHandler {
             return null;
         }
         // 解析调用各种类型的packet ，调用对应的decode
-        IPacket iPacket = ImComponentAdapter.identifyCodec(buffer.get(position)).decode(buffer);
+        IPacket iPacket = IPacket.fromByteBuffer(buffer);
 
         if (iPacket != null){
             return new IOPacket(iPacket);
@@ -54,7 +53,7 @@ public class TcpMsgHandler implements TioServerHandler {
         IOPacket ioPacket = (IOPacket) packet;
         IPacket iPacket = ioPacket.getPacket();
         // 解析调用各种类型的packet ，调用对应的encode
-        return ImComponentAdapter.identifyCodec(iPacket).encode(iPacket);
+        return IPacket.toByteBuffer(iPacket);
     }
 
 
@@ -74,8 +73,12 @@ public class TcpMsgHandler implements TioServerHandler {
         try {
             filterChain.doFilter(context,null);
         }catch (Exception e){
-            logger.error("An exception occurred in the filter chain ===>",e);
-            e.printStackTrace();
+            if (logger.isErrorEnabled()) {
+                logger.error("An exception occurred in the filter chain ===>",e);
+            } else {
+                System.err.println("An exception occurred in the filter chain ===>");
+                e.printStackTrace(System.err);
+            }
         }finally {
             ThreadImContextHandler.remove();
         }

@@ -10,13 +10,11 @@ import xim.core.packets.IOPacket;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.impl.JsonSimplePacket;
 import xim.core.packets.biz.BeatHeartMessage;
-import xim.core.principal.server.HelloPacket;
 import xim.core.util.JsonKit;
 
 import java.nio.ByteBuffer;
 
 public class XimClientHandler implements TioClientHandler {
-    private static final HelloPacket heartbeatPacket = new HelloPacket();
     /**
      * 解码：把接收到的ByteBuffer，解码成应用可以识别的业务消息包
      * 总的消息结构：消息头 + 消息体
