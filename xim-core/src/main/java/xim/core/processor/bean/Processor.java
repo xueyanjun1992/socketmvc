@@ -15,10 +15,18 @@ public class Processor<T> {
     /*instance*/
     private T instance;
 
-    public Processor(Class<T> tClass) throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
-        this.clazz = tClass;
-        this.instance = clazz.getDeclaredConstructor().newInstance();
-        this.name = this.clazz.getName();
+    public Processor(String name, Class<T> clazz, T instance) {
+        this.name = name;
+        this.clazz = clazz;
+        this.instance = instance;
+    }
+
+    public Processor(Class<T> clazz, T instance) {
+        this(clazz.getName(),clazz,instance);
+    }
+
+    public Processor(Class<T> clazz) throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
+        this(clazz.getName(),clazz,clazz.getDeclaredConstructor().newInstance());
     }
 
     public Class<T> getClazz() {

@@ -2,7 +2,6 @@ package xim.core.filter;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import xim.core.adapter.ImComponentAdapter;
 import xim.core.context.IContext;
 import xim.core.packets.basic.IFilePacket;
 import xim.core.packets.basic.IMultiFilePacket;
@@ -30,20 +29,12 @@ public class CommandDispatcherFilter implements IFilter {
 
     @Override
     public void doFilter(IContext context, Object other, IFilterChain filterChain) {
+
         IPacket packet = context.getPacket();
-        if (packet == null) {
-            throw new IllegalArgumentException("参数异常，未收到客户端报文");
-        }
-
-        String command = packet.getCommand();
-        if (command == null) {
-            throw new IllegalArgumentException("参数异常，报文中必须包含cmd");
-        }
-
-        ProcessorMethod processorMethod = ImComponentAdapter.identifyProcessorMethod(packet);
+        ProcessorMethod processorMethod = obtainProcessorMethod(context,packet);
 
         if (processorMethod != null) {
-            logger.debug("Command[ {} ] , 找到Processor[ {} ]",command, StringUtils.toStringLazy(processorMethod::getName));
+            logger.debug("Command[ {} ] , 找到Processor[ {} ]",packet.getCommand(), StringUtils.toStringLazy(processorMethod::getName));
             dispatch(context, packet, processorMethod);
         }
 
@@ -58,6 +49,23 @@ public class CommandDispatcherFilter implements IFilter {
     @Override
     public short order() {
         return Short.MAX_VALUE;
+    }
+
+    /**
+     * 获取method
+     * @param context 上下文
+     * @param packet packet
+     * @return method
+     */
+    protected ProcessorMethod obtainProcessorMethod(IContext context,IPacket packet){
+        if (packet == null) {
+            throw new IllegalArgumentException("参数异常，未收到客户端报文");
+        }
+        String command = packet.getCommand();
+        if (command == null) {
+            throw new IllegalArgumentException("参数异常，报文中必须包含cmd");
+        }
+        return context.getServerContext().getImConfig().getProcessorMethodHolder().get(command);
     }
 
     /**

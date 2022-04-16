@@ -6,23 +6,23 @@ import java.util.LinkedList;
 import java.util.List;
 
 public class FilterHolder {
-    private final static LinkedList<IFilter> filters = new LinkedList<>();
+    private final LinkedList<IFilter> filters = new LinkedList<>();
 
-    public static void add(IFilter filter){
+    public void add(IFilter filter){
         filters.addFirst(filter);
         filters.sort(Comparator.comparingInt(IFilter::order));
     }
 
-    public static void addAll(Collection<IFilter> filter){
+    public void addAll(Collection<IFilter> filter){
         filters.addAll(filter);
         filters.sort(Comparator.comparingInt(IFilter::order));
     }
 
-    public static IFilter get(int index){
+    public IFilter get(int index){
        return filters.get(index);
     }
 
-    public static List<IFilter> getAllFilters(){
+    public List<IFilter> getAllFilters(){
         return filters;
     }
 

@@ -1,6 +1,7 @@
 package xim.core;
 
 import xim.core.context.IContext;
+import xim.core.context.IServerContext;
 import xim.core.context.ImServerContext;
 import xim.core.packets.basic.IPacket;
 
@@ -9,7 +10,7 @@ import java.util.List;
 
 public class XIM {
 
-    public static ImServerContext serverContext;
+    public static IServerContext serverContext;
 
     public static void sendToUser(String user, IPacket packet) {
         serverContext.sendToUser(user,packet);

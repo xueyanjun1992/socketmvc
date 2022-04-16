@@ -12,6 +12,8 @@ import org.tio.websocket.common.WsResponse;
 import org.tio.websocket.common.WsSessionContext;
 import org.tio.websocket.server.handler.IWsMsgHandler;
 import xim.core.adapter.ImComponentAdapter;
+import xim.core.config.XIMConfig;
+import xim.core.context.IServerContext;
 import xim.core.context.ImChannelContext;
 import xim.core.context.ThreadImContextHandler;
 import xim.core.filter.AntPathFilterChain;
@@ -20,6 +22,7 @@ import xim.core.packets.ErrorPacket;
 import xim.core.packets.SocketClosePacket;
 import xim.core.packets.WsHandshakePacket;
 import xim.core.packets.basic.IPacket;
+import xim.core.util.PacketHandler;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -29,21 +32,37 @@ public class WsMsgHandler implements IWsMsgHandler {
 
     Logger logger = LoggerFactory.getLogger(this.getClass());
 
+    private final IServerContext serverContext;
+
+    private final PacketHandler packetHandler;
+
+    private final ImComponentAdapter componentAdapter;
+
+    public WsMsgHandler(IServerContext serverContext) {
+        this.serverContext = serverContext;
+        this.componentAdapter = new ImComponentAdapter(
+                serverContext.getImConfig().getProcessorMethodHolder(),
+                serverContext.getImConfig().getProtocolCodecHolder(),
+                serverContext.getImConfig().getFilterHolder());
+        this.packetHandler = new PacketHandler(this.componentAdapter);
+    }
+
     @Override
     public HttpResponse handshake(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) throws Exception {
         WsHandshakePacket imWsHandshakePacket = new WsHandshakePacket(httpRequest, httpResponse, channelContext);
         ImChannelContext context = new ImChannelContext(channelContext, "ws");
         context.setPacket(imWsHandshakePacket);
+        context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
         // 构造过滤器器链条，并开始执行链条内的任务
-        AntPathFilterChain filterChain = new AntPathFilterChain(ImComponentAdapter.getFilters());
+        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters());
         try {
-            filterChain.doFilter(context,null);
-        }catch (Exception e){
+            filterChain.doFilter(context, null);
+        } catch (Exception e) {
             // 有异常捕获，代表拒绝握手
-            printErr("An exception occurred in the websocket handshake ===>",e);
+            printErr("An exception occurred in the websocket handshake ===>", e);
             return null;
-        }finally {
+        } finally {
             ThreadImContextHandler.remove();
         }
         // 直接允许握手
@@ -56,15 +75,16 @@ public class WsMsgHandler implements IWsMsgHandler {
         imWsHandshakePacket.setHandshakeFlag((byte) 1);
         ImChannelContext context = new ImChannelContext(channelContext, "ws");
         context.setPacket(imWsHandshakePacket);
+        context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
         // 构造过滤器器链条，并开始执行链条内的任务
-        AntPathFilterChain filterChain = new AntPathFilterChain(ImComponentAdapter.getFilters());
+        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters());
         try {
-            filterChain.doFilter(context,null);
-        }catch (Exception e){
-            printErr("An exception occurred in the websocket after handshake ===>",e);
+            filterChain.doFilter(context, null);
+        } catch (Exception e) {
+            printErr("An exception occurred in the websocket after handshake ===>", e);
             context.send(new ErrorPacket(e));
-        }finally {
+        } finally {
             ThreadImContextHandler.remove();
         }
     }
@@ -77,19 +97,20 @@ public class WsMsgHandler implements IWsMsgHandler {
 //       WsSessionContext wsSessionContext = (WsSessionContext) channelContext.get();
 //       HttpRequest httpRequest = wsSessionContext.getHandshakeRequest();//获取websocket握手包
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
-        IPacket imPacket = IPacket.fromByteBuffer(buffer);
+        IPacket imPacket = packetHandler.toPacket(buffer);
 
         ImChannelContext context = new ImChannelContext(channelContext, "ws");
         context.setPacket(imPacket);
+        context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
         // 构造过滤器器链条，并开始执行链条内的任务
-        AntPathFilterChain filterChain = new AntPathFilterChain(ImComponentAdapter.getFilters());
+        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters());
         try {
-            filterChain.doFilter(context,null);
-        }catch (Exception e){
-            printErr("An exception occurred in the filter chain ===>",e);
-            return WsResponse.fromBytes(IPacket.toByteBuffer(new ErrorPacket(e)).array());
-        }finally {
+            filterChain.doFilter(context, null);
+        } catch (Exception e) {
+            printErr("An exception occurred in the filter chain ===>", e);
+            return WsResponse.fromBytes(packetHandler.toByteBuffer(new ErrorPacket(e)).array());
+        } finally {
             ThreadImContextHandler.remove();
         }
         return null;
@@ -103,7 +124,7 @@ public class WsMsgHandler implements IWsMsgHandler {
         ImChannelContext context = new ImChannelContext(channelContext, "ws");
         SocketClosePacket packet = new SocketClosePacket();
         context.close();
-        return WsResponse.fromBytes(IPacket.toByteBuffer(packet).array());
+        return WsResponse.fromBytes(packetHandler.toByteBuffer(packet).array());
     }
 
     /*
@@ -121,8 +142,8 @@ public class WsMsgHandler implements IWsMsgHandler {
         IOPacket ioPacket = (IOPacket) packet;
         byte[] array = null;
         try {
-           array = IPacket.toByteBuffer(ioPacket.getPacket()).array();
-        }catch (Exception e){
+            array = packetHandler.toByteBuffer(ioPacket.getPacket()).array();
+        } catch (Exception e) {
             e.printStackTrace();
         }
         return WsResponse.fromBytes(array);
@@ -131,12 +152,13 @@ public class WsMsgHandler implements IWsMsgHandler {
 
     /**
      * 打印异常
+     *
      * @param msg 异常信息
-     * @param e ex
+     * @param e   ex
      */
-    private void printErr(String msg, Exception e){
+    private void printErr(String msg, Exception e) {
         if (logger.isErrorEnabled()) {
-            logger.error(msg,e);
+            logger.error(msg, e);
         } else {
             System.err.println(msg);
             e.printStackTrace(System.err);

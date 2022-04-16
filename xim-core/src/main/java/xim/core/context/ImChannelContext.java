@@ -16,11 +16,22 @@ public class ImChannelContext implements IContext {
 
     private IPacket packet;
 
+    private IServerContext serverContext;
+
     protected ImChannelContext(){};
 
     public ImChannelContext(ChannelContext target,String type) {
         this.target = target;
         this.type = type;
+    }
+
+    @Override
+    public IServerContext getServerContext() {
+        return serverContext;
+    }
+
+    public void setServerContext(IServerContext serverContext) {
+        this.serverContext = serverContext;
     }
 
     public IPacket getPacket() {

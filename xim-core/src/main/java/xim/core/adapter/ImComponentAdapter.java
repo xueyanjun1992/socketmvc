@@ -1,5 +1,6 @@
 package xim.core.adapter;
 
+import xim.core.XIM;
 import xim.core.codec.IPacketCodec;
 import xim.core.codec.ProtocolCodecHolder;
 import xim.core.filter.FilterHolder;
@@ -13,35 +14,40 @@ import java.util.List;
 
 public class ImComponentAdapter {
 
-//   private ProtocolParserHolder protocolParserHolder =  new ProtocolParserHolder();
-//   private ProcessorHolder processorHolder =  new ProcessorHolder();
 
+    private final ProcessorMethodHolder processorMethodHolder;
+    private final ProtocolCodecHolder protocolCodecHolder;
+    private final FilterHolder filterHolder;
 
-    public static IPacketCodec identifyCodec(ByteBuffer buffer){
+    public ImComponentAdapter(ProcessorMethodHolder processorMethodHolder, ProtocolCodecHolder protocolCodecHolder, FilterHolder filterHolder) {
+        this.processorMethodHolder = processorMethodHolder;
+        this.protocolCodecHolder = protocolCodecHolder;
+        this.filterHolder = filterHolder;
+    }
+
+    public IPacketCodec identifyCodec(ByteBuffer buffer){
         return identifyCodec(buffer.get(buffer.position()));
     }
 
-    public static IPacketCodec  identifyCodec(IPacket packet){
+    public IPacketCodec  identifyCodec(IPacket packet){
         return identifyCodec(packet.protocolVersion());
     }
 
-    public static IPacketCodec identifyCodec(Protocol protocol){
-        return ProtocolCodecHolder.get(protocol);
+    public IPacketCodec identifyCodec(Protocol protocol){
+        return protocolCodecHolder.get(protocol);
     }
 
-    public static IPacketCodec identifyCodec(Byte version){
-        return ProtocolCodecHolder.get(version);
+    public IPacketCodec identifyCodec(Byte version){
+        return protocolCodecHolder.get(version);
     }
 
-    public static ProcessorMethod identifyProcessorMethod(IPacket packet){
+    public ProcessorMethod identifyProcessorMethod(IPacket packet){
         String cmd = packet.getCommand();
-        return ProcessorMethodHolder.get(cmd);
+        return processorMethodHolder.get(cmd);
     }
 
-    public static List<IFilter> getFilters(){
-        return FilterHolder.getAllFilters();
+    public List<IFilter> getFilters(){
+        return filterHolder.getAllFilters();
     }
-
-
 
 }

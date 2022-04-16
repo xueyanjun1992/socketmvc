@@ -8,6 +8,7 @@ import org.tio.utils.lock.ReadLockHandler;
 import org.tio.utils.lock.SetWithLock;
 import org.tio.utils.lock.WriteLockHandler;
 import xim.core.ImServer;
+import xim.core.config.XIMConfig;
 import xim.core.packets.basic.IPacket;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,29 +18,40 @@ import java.util.Set;
  * im服务上下文
  * @author xueyanjun
  */
-public class ImServerContext {
+public class ImServerContext implements IServerContext {
 
-    public ImServer server;
+    private final ImServer server;
 
-    public TioConfig config;
+    private final TioConfig ioConfig;
 
-    public ImServerContext(ImServer server, TioConfig config) {
+    private final XIMConfig imConfig;
+
+    public ImServerContext(ImServer server, TioConfig config,XIMConfig imConfig) {
         this.server = server;
-        this.config = config;
+        this.ioConfig = config;
+        this.imConfig = imConfig;
     }
 
     public Object getAttr(String key) {
-        return config.getAttribute(key);
+        return ioConfig.getAttribute(key);
     }
 
 
     public Object setAttr(String key, Object val) {
-        config.setAttribute(key,val);
+        ioConfig.setAttribute(key,val);
         return val;
     }
 
-    public TioConfig getConfig() {
-        return config;
+    public ImServer getServer() {
+        return server;
+    }
+
+    public TioConfig getIoConfig() {
+        return ioConfig;
+    }
+
+    public XIMConfig getImConfig() {
+        return imConfig;
     }
 
     private String getType() {
@@ -62,7 +74,7 @@ public class ImServerContext {
 
 
     public List<IContext> getByUser(String user){
-        SetWithLock<ChannelContext> contexts = Tio.getByUserid(config, user);
+        SetWithLock<ChannelContext> contexts = Tio.getByUserid(ioConfig, user);
         return getImContext(contexts);
     }
 
@@ -71,7 +83,7 @@ public class ImServerContext {
     }
 
     public List<IContext> getByGroup(String group){
-        SetWithLock<ChannelContext> contexts = Tio.getByGroup(config, group);
+        SetWithLock<ChannelContext> contexts = Tio.getByGroup(ioConfig, group);
         return getImContext(contexts);
     }
 

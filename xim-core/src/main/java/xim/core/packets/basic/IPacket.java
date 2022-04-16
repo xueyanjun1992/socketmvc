@@ -1,9 +1,5 @@
 package xim.core.packets.basic;
 
-import xim.core.adapter.ImComponentAdapter;
-
-import java.nio.ByteBuffer;
-
 public sealed interface IPacket extends IProtocolPacket,ICommandPacket permits JsonBasicPacket {
 
 
@@ -34,14 +30,6 @@ public sealed interface IPacket extends IProtocolPacket,ICommandPacket permits J
             return textBodyObject.getString(key);
         }
         return null;
-    }
-
-    static IPacket fromByteBuffer(ByteBuffer buffer){
-        return ImComponentAdapter.identifyCodec(buffer).decode(buffer);
-    }
-
-    static ByteBuffer toByteBuffer(IPacket packet){
-        return ImComponentAdapter.identifyCodec(packet).encode(packet);
     }
 
 }

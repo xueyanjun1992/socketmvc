@@ -4,6 +4,9 @@ import org.tio.core.TioConfig;
 import xim.core.packets.basic.IPacket;
 
 public interface IContext {
+
+    IServerContext getServerContext() ;
+
     IPacket getPacket() ;
 
     Object getAttr(String key);

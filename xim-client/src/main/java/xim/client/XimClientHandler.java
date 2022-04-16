@@ -23,15 +23,15 @@ public class XimClientHandler implements TioClientHandler {
      */
     @Override
     public IOPacket decode(ByteBuffer buffer, int limit, int position, int readableLength, ChannelContext channelContext) throws TioDecodeException {
-        if (readableLength < 1){
-            return null;
-        }
-        // 解析调用各种类型的packet ，调用对应的decode
-        IPacket iPacket = ImComponentAdapter.identifyCodec(buffer.get(position)).decode(buffer);
-
-        if (iPacket != null){
-            return new IOPacket(iPacket);
-        }
+//        if (readableLength < 1){
+//            return null;
+//        }
+//        // 解析调用各种类型的packet ，调用对应的decode
+//        IPacket iPacket = ImComponentAdapter.identifyCodec(buffer.get(position)).decode(buffer);
+//
+//        if (iPacket != null){
+//            return new IOPacket(iPacket);
+//        }
 
         return null;
     }
@@ -47,7 +47,8 @@ public class XimClientHandler implements TioClientHandler {
         IOPacket ioPacket = (IOPacket) packet;
         IPacket iPacket = ioPacket.getPacket();
         // 解析调用各种类型的packet ，调用对应的encode
-        return ImComponentAdapter.identifyCodec(iPacket).encode(iPacket);
+       // return ImComponentAdapter.identifyCodec(iPacket).encode(iPacket);
+        return null;
     }
 
     /**

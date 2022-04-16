@@ -7,17 +7,35 @@ import org.tio.core.TioConfig;
 import org.tio.core.intf.Packet;
 import org.tio.server.intf.TioServerHandler;
 import xim.core.adapter.ImComponentAdapter;
+import xim.core.context.IServerContext;
 import xim.core.context.ImChannelContext;
 import xim.core.context.ThreadImContextHandler;
 import xim.core.filter.AntPathFilterChain;
 import xim.core.filter.CommandDispatcherFilter;
 import xim.core.packets.IOPacket;
 import xim.core.packets.basic.IPacket;
+import xim.core.util.PacketHandler;
+
 import java.nio.ByteBuffer;
 
 public class TcpMsgHandler implements TioServerHandler {
 
     private final Logger logger = LoggerFactory.getLogger(CommandDispatcherFilter.class);
+
+    private final IServerContext serverContext;
+
+    private final PacketHandler packetHandler;
+
+    private final ImComponentAdapter componentAdapter;
+
+    public TcpMsgHandler(IServerContext serverContext) {
+        this.serverContext = serverContext;
+        this.componentAdapter = new ImComponentAdapter(
+                serverContext.getImConfig().getProcessorMethodHolder(),
+                serverContext.getImConfig().getProtocolCodecHolder(),
+                serverContext.getImConfig().getFilterHolder());
+        this.packetHandler = new PacketHandler(this.componentAdapter);
+    }
 
     /**
      * 解码：把接收到的ByteBuffer，解码成应用可以识别的业务消息包
@@ -33,7 +51,7 @@ public class TcpMsgHandler implements TioServerHandler {
             return null;
         }
         // 解析调用各种类型的packet ，调用对应的decode
-        IPacket iPacket = IPacket.fromByteBuffer(buffer);
+        IPacket iPacket = packetHandler.toPacket(buffer);
 
         if (iPacket != null){
             return new IOPacket(iPacket);
@@ -53,7 +71,7 @@ public class TcpMsgHandler implements TioServerHandler {
         IOPacket ioPacket = (IOPacket) packet;
         IPacket iPacket = ioPacket.getPacket();
         // 解析调用各种类型的packet ，调用对应的encode
-        return IPacket.toByteBuffer(iPacket);
+        return packetHandler.toByteBuffer(iPacket);
     }
 
 
@@ -67,9 +85,10 @@ public class TcpMsgHandler implements TioServerHandler {
 
         ImChannelContext context = new ImChannelContext(channelContext, "tcp");
         context.setPacket(imPacket);
+        context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
         // 构造过滤器器链条，并开始执行链条内的任务
-        AntPathFilterChain filterChain = new AntPathFilterChain(ImComponentAdapter.getFilters());
+        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters());
         try {
             filterChain.doFilter(context,null);
         }catch (Exception e){
