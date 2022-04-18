@@ -9,6 +9,9 @@ import java.lang.reflect.InvocationTargetException;
  */
 public class Processor<T> {
 
+    /* 对应根命令码 */
+    private String command;
+
     private String name;
     /*class*/
     private Class<T> clazz;
@@ -27,6 +30,14 @@ public class Processor<T> {
 
     public Processor(Class<T> clazz) throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
         this(clazz.getName(),clazz,clazz.getDeclaredConstructor().newInstance());
+    }
+
+    public String getCommand() {
+        return command;
+    }
+
+    public void setCommand(String command) {
+        this.command = command;
     }
 
     public Class<T> getClazz() {

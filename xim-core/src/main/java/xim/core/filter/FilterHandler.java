@@ -1,28 +1,26 @@
 package xim.core.filter;
 
+import xim.core.context.IContext;
+import xim.core.packets.basic.IPacket;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
-public class FilterHolder {
+public class FilterHandler {
     private final LinkedList<IFilter> filters = new LinkedList<>();
 
-    public void add(IFilter filter){
+    public void addFilter(IFilter filter){
         filters.addFirst(filter);
         filters.sort(Comparator.comparingInt(IFilter::order));
     }
 
-    public void addAll(Collection<IFilter> filter){
+    public void addFilter(Collection<IFilter> filter){
         filters.addAll(filter);
         filters.sort(Comparator.comparingInt(IFilter::order));
     }
 
-    public IFilter get(int index){
-       return filters.get(index);
-    }
-
-    public List<IFilter> getAllFilters(){
+    public List<IFilter> getFilters(IContext context, IPacket packet){
         return filters;
     }
 

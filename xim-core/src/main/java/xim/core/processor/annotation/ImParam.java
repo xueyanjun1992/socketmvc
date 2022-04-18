@@ -7,7 +7,7 @@ import java.lang.annotation.*;
  * 标注参数接收
  */
 @Documented
-@Target({ElementType.PARAMETER,ElementType.METHOD})
+@Target({ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ImParam {
     String value() default "ImParam@ROOT";

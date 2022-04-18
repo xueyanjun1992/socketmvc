@@ -51,6 +51,7 @@ public class ClassScanUtils {
         }
         return classList;
     }
+
     public static List<Class<?>> getClassListByAnnotation(String packageName,ClassLoader classLoader, Class<? extends Annotation> annotationClass) {
         List<Class<?>> classList = new ArrayList<Class<?>>();
         String packageNamePath = packageName.replaceAll("\\.", "/");
@@ -62,7 +63,7 @@ public class ClassScanUtils {
                     String protocol = url.getProtocol();
                     if (protocol.equals("file")) {
                         String packagePath = url.getPath();
-                        addClassByAnnotation(classList, packagePath, packageName, annotationClass);
+                        addClassByAnnotation(classList, packagePath, packageName, annotationClass,classLoader);
                     } else if (protocol.equals("jar")) {
                         JarURLConnection jarURLConnection = (JarURLConnection) url.openConnection();
                         JarFile jarFile = jarURLConnection.getJarFile();
@@ -90,18 +91,19 @@ public class ClassScanUtils {
 
     @SafeVarargs
     public static List<Class<?>> getClassListByAnnotation(String packageName, ClassLoader classLoader, Class<? extends Annotation>... annotationClass) {
-        List<Class<?>> classList = new ArrayList<Class<?>>();
+        List<Class<?>> classList = new ArrayList<>();
         for (Class<? extends Annotation> anno : annotationClass){
             classList.addAll(getClassListByAnnotation(packageName,classLoader,anno));
         }
         return classList;
     }
     // 获取指定包名下指定注解的所有类
-    public static List<Class<?>> getClassListByAnnotation(String packageName, Class<? extends Annotation> annotationClass) {
-        return getClassListByAnnotation(packageName,Thread.currentThread().getContextClassLoader(),annotationClass);
-    }
+//    public static List<Class<?>> getClassListByAnnotation(String packageName, Class<? extends Annotation> annotationClass) {
+//        return getClassListByAnnotation(packageName,Thread.currentThread().getContextClassLoader(),annotationClass);
+//    }
 
     // 获取指定包名下指定注解的所有类
+    @SafeVarargs
     public static List<Class<?>> getClassListByAnnotation(String packageName, Class<? extends Annotation>... annotationClass) {
         ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
         return getClassListByAnnotation(packageName,contextClassLoader,annotationClass);
@@ -235,7 +237,7 @@ public class ClassScanUtils {
         return subPackageName;
     }
 
-    private static void addClassByAnnotation(List<Class<?>> classList, String packagePath, String packageName, Class<? extends Annotation> annotationClass) {
+    private static void addClassByAnnotation(List<Class<?>> classList, String packagePath, String packageName, Class<? extends Annotation> annotationClass,ClassLoader classLoader) {
         try {
             File[] files = getClassFiles(packagePath);
             if (files != null) {
@@ -243,14 +245,15 @@ public class ClassScanUtils {
                     String fileName = file.getName();
                     if (file.isFile()) {
                         String className = getClassName(packageName, fileName);
-                        Class<?> cls = Class.forName(className);
+//                        Class<?> cls = Class.forName(className);
+                        Class<?> cls = classLoader.loadClass(className);
                         if (cls.isAnnotationPresent(annotationClass)) {
                             classList.add(cls);
                         }
                     } else {
                         String subPackagePath = getSubPackagePath(packagePath, fileName);
                         String subPackageName = getSubPackageName(packageName, fileName);
-                        addClassByAnnotation(classList, subPackagePath, subPackageName, annotationClass);
+                        addClassByAnnotation(classList, subPackagePath, subPackageName, annotationClass,classLoader);
                     }
                 }
             }

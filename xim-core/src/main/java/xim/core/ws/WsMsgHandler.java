@@ -9,10 +9,8 @@ import org.tio.http.common.HttpRequest;
 import org.tio.http.common.HttpResponse;
 import org.tio.websocket.common.WsRequest;
 import org.tio.websocket.common.WsResponse;
-import org.tio.websocket.common.WsSessionContext;
 import org.tio.websocket.server.handler.IWsMsgHandler;
 import xim.core.adapter.ImComponentAdapter;
-import xim.core.config.XIMConfig;
 import xim.core.context.IServerContext;
 import xim.core.context.ImChannelContext;
 import xim.core.context.ThreadImContextHandler;
@@ -26,7 +24,6 @@ import xim.core.util.PacketHandler;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
 
 public class WsMsgHandler implements IWsMsgHandler {
 
@@ -41,9 +38,9 @@ public class WsMsgHandler implements IWsMsgHandler {
     public WsMsgHandler(IServerContext serverContext) {
         this.serverContext = serverContext;
         this.componentAdapter = new ImComponentAdapter(
-                serverContext.getImConfig().getProcessorMethodHolder(),
-                serverContext.getImConfig().getProtocolCodecHolder(),
-                serverContext.getImConfig().getFilterHolder());
+                serverContext.getImConfig().getProcessorMethodHandler(),
+                serverContext.getImConfig().getProtocolCodecHandler(),
+                serverContext.getImConfig().getFilterHandler());
         this.packetHandler = new PacketHandler(this.componentAdapter);
     }
 
@@ -55,7 +52,7 @@ public class WsMsgHandler implements IWsMsgHandler {
         context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
         // 构造过滤器器链条，并开始执行链条内的任务
-        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters());
+        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters(context,imWsHandshakePacket));
         try {
             filterChain.doFilter(context, null);
         } catch (Exception e) {
@@ -78,7 +75,7 @@ public class WsMsgHandler implements IWsMsgHandler {
         context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
         // 构造过滤器器链条，并开始执行链条内的任务
-        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters());
+        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters(context,imWsHandshakePacket));
         try {
             filterChain.doFilter(context, null);
         } catch (Exception e) {
@@ -104,7 +101,7 @@ public class WsMsgHandler implements IWsMsgHandler {
         context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
         // 构造过滤器器链条，并开始执行链条内的任务
-        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters());
+        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters(context,imPacket));
         try {
             filterChain.doFilter(context, null);
         } catch (Exception e) {

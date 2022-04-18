@@ -1,0 +1,131 @@
+package xim.core.processor;
+
+import xim.core.exception.AmbiguousProcessorMethodCommandException;
+import xim.core.exception.ProcessorMustNonNullException;
+import xim.core.processor.annotation.ImCommand;
+import xim.core.processor.annotation.ImProcessor;
+import xim.core.processor.bean.Processor;
+import xim.core.processor.bean.ProcessorMethod;
+import xim.core.util.ClassScanUtils;
+import java.lang.reflect.Method;
+import java.nio.file.Path;
+import java.util.*;
+
+/**
+ * 处理器方法初始化
+ * 这是整个xim的核心处理类
+ * @author xueyanjun
+ */
+public class ProcessorMethodHandler {
+
+    private final Map<String, ProcessorMethod> PROCESSOR_METHOD_MAP = new HashMap<>();
+
+    public void init(Collection<String> packages) throws Exception {
+
+        // 扫描获取包下的所有被@ImProcessor注解标注的类
+        List<Class<?>> classes = scanProcessorClass(packages);
+        for (Class<?> cls : classes) {
+            // 创建proccess(用户可重写生成适合运行环境的proceess)
+            Processor<?> processor = createProcessor(cls);
+            if (processor == null){
+                throw new ProcessorMustNonNullException();
+            }
+            Method[] methods = cls.getMethods();
+            for (Method method : methods) {
+                // 创建proccessMethod(用户可重写生成适合运行环境的proceessMethod)
+                ProcessorMethod processorMethod = createProcessorMethod(processor, method);
+                if (processorMethod != null) {
+                    storeProcessorMethod(processorMethod);
+                }
+            }
+        }
+
+    }
+
+    /**
+     * 扫描process业务处理器
+     * @param packages 包名
+     * @return class
+     * @throws Exception ex
+     */
+    protected List<Class<?>> scanProcessorClass(Collection<String> packages) throws Exception{
+        List<Class<?>> classes = new LinkedList<>();
+        for (String aPackage : packages) {
+            List<Class<?>> pcs = ClassScanUtils.getClassListByAnnotation(aPackage, ImProcessor.class);
+            classes.addAll(pcs);
+        }
+        return classes;
+    }
+
+    /**
+     * 创建processor业务处理器对象
+     * 扫描完成后会依次调用该函数实现创建
+     * @param cls process class
+     * @param <T> process type
+     * @return 业务处理器对象
+     * @throws Exception ex
+     */
+    protected <T> Processor<T> createProcessor(Class<T> cls) throws Exception {
+        ImProcessor processorAnnotation = cls.getAnnotation(ImProcessor.class);
+        Processor<T> processor = new Processor<>(cls);
+        if (processorAnnotation != null) {
+            String cmd = processorAnnotation.value();
+            processor.setCommand(cmd);
+        }
+        return processor;
+    }
+
+    /**
+     * 创建处理器函数
+     * createProcessor 函数调用完成后，会依次调用该函数创建处理器内部方法
+     * @param processor 处理器
+     * @param method method
+     * @return 处理器内部方法
+     * @throws Exception ex
+     */
+    protected ProcessorMethod createProcessorMethod(Processor<?> processor, Method method) throws Exception {
+        ImCommand commandAnnotation = method.getAnnotation(ImCommand.class);
+        if (commandAnnotation != null) {
+            String methodCmd = commandAnnotation.value();
+            String rootCmd = Optional.ofNullable(processor.getCommand()).orElse("/");
+            if (!methodCmd.startsWith("/@")){
+                methodCmd = Path.of(rootCmd, methodCmd).toString();
+            }else {
+                methodCmd = rootCmd + methodCmd;
+            }
+            return new ProcessorMethod(methodCmd, processor, method);
+        }
+        return null;
+    }
+
+
+    /**
+     * 保存processor 业务处理器
+     * @param method me
+     */
+    public void storeProcessorMethod(ProcessorMethod method) {
+        String cmd = method.getCommand();
+        if (!cmd.startsWith("/@")) {
+            // 非内置处理器
+            ProcessorMethod pre = PROCESSOR_METHOD_MAP.put(cmd, method);
+            if (pre != null) {
+                throw new AmbiguousProcessorMethodCommandException("存在相同的命令码 ：" + cmd);
+            }
+        } else {
+            // 以 /@ 开头的命令码为框架内置的处理器，可以进行覆盖
+            PROCESSOR_METHOD_MAP.put(cmd, method);
+        }
+        method.getProcessor().setCommand(null);
+    }
+
+
+    /**
+     * 通过命令码获取处理器函数
+     * @param cmd 命令码
+     * @return 处理器函数
+     */
+    public ProcessorMethod getProcessorMethod(String cmd) {
+        return PROCESSOR_METHOD_MAP.get(cmd);
+    }
+
+}

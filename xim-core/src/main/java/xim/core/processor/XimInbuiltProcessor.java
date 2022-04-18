@@ -1,6 +1,7 @@
 package xim.core.processor;
 
 import xim.core.context.IContext;
+import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.JsonBasicPacket;
 import xim.core.packets.WsHandshakePacket;
 import xim.core.packets.biz.BeatHeartMessage;
@@ -17,7 +18,7 @@ public class XimInbuiltProcessor {
      * @param packet 消息包
      * @param context tcp上下文
      */
-    @ImCommand("beat-heart")
+    @ImCommand("/beat-heart")
     public void beatHeart(JsonBasicPacket packet, IContext context){
         BeatHeartMessage beatHeartMessage = JsonKit.toBean(packet.getTextBodyAsStr(), BeatHeartMessage.class);
         if (beatHeartMessage != null && beatHeartMessage.getContent() != null){
@@ -29,7 +30,7 @@ public class XimInbuiltProcessor {
     }
 
     @ImCommand("ws-handshake")
-    public void wsHandshake(JsonBasicPacket packet){
+    public void wsHandshake(IPacket packet){
         if (packet instanceof WsHandshakePacket wsPacket){
             if (wsPacket.shakingHands()){
                 // 注意正在握手阶段不能使用context发送数据，否则会导致握手失败
@@ -41,7 +42,7 @@ public class XimInbuiltProcessor {
     }
 
     @ImCommand("ws-handshake-after")
-    public void wsHandshakeAfter(JsonBasicPacket packet, IContext context){
+    public void wsHandshakeAfter(IPacket packet, IContext context){
         if (packet instanceof WsHandshakePacket wsPacket){
             // 已经握手成功
             context.send(wsPacket);

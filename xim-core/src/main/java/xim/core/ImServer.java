@@ -5,11 +5,9 @@ import org.tio.server.TioServerConfig;
 import org.tio.websocket.server.WsServerConfig;
 import org.tio.websocket.server.WsServerStarter;
 import xim.core.codec.IPacketCodec;
-import xim.core.codec.ProtocolCodecHolder;
 import xim.core.config.XIMConfig;
 import xim.core.context.IServerContext;
 import xim.core.context.ImServerContext;
-import xim.core.filter.FilterHolder;
 import xim.core.filter.IFilter;
 import xim.core.tcp.TcpServer;
 import xim.core.tcp.TcpMsgHandler;
@@ -71,19 +69,19 @@ public class ImServer {
         // 初始化过滤器链条
         Collection<IFilter> filters = ximConfig.getFilters();
         if (filters != null && !filters.isEmpty()){
-            ximConfig.getFilterHolder().addAll(filters);
+            ximConfig.getFilterHandler().addFilter(filters);
         }
         // 初始化数据包编解码器
         Collection<IPacketCodec> packetCodecs = ximConfig.getPacketCodecs();
         if (packetCodecs != null && !packetCodecs.isEmpty()){
-            ximConfig.getProtocolCodecHolder().addAll(packetCodecs);
+            ximConfig.getProtocolCodecHandler().addProtocolCodec(packetCodecs);
         }
 
         // 初始化业务处理器
         try {
             Set<String> packages = ximConfig.getProcessorScanPackage();
             packages.add("xim.core.processor");
-            ximConfig.getProcessorMethodHolder().init(packages);
+            ximConfig.getProcessorMethodHandler().init(packages);
         } catch (InvocationTargetException | NoSuchMethodException | InstantiationException | IllegalAccessException e) {
             e.printStackTrace();
             throw new RuntimeException(e);

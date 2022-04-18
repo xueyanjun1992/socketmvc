@@ -1,13 +1,20 @@
 package xim.core.config;
 
 import xim.core.codec.IPacketCodec;
+import xim.core.codec.ProtocolCodecHandler;
+import xim.core.filter.FilterHandler;
 import xim.core.filter.IFilter;
+import xim.core.processor.ProcessorMethodHandler;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
 public class DefaultXimConfig implements XIMConfig{
+    ProcessorMethodHandler methodHolder;
+    ProtocolCodecHandler codecHolder;
+    FilterHandler filterHandler;
+
     /**
      * 是否开启websocket服务
      *
@@ -116,5 +123,30 @@ public class DefaultXimConfig implements XIMConfig{
     @Override
     public Collection<IPacketCodec> getPacketCodecs() {
         return null;
+    }
+
+
+    @Override
+    public ProcessorMethodHandler getProcessorMethodHandler() {
+        if (methodHolder == null){
+            methodHolder = new ProcessorMethodHandler();
+        }
+        return methodHolder;
+    }
+
+    @Override
+    public ProtocolCodecHandler getProtocolCodecHandler() {
+        if (codecHolder == null){
+            codecHolder =  new ProtocolCodecHandler();
+        }
+        return codecHolder;
+    }
+
+    @Override
+    public FilterHandler getFilterHandler() {
+        if (filterHandler == null){
+            filterHandler = new FilterHandler();
+        }
+        return filterHandler;
     }
 }

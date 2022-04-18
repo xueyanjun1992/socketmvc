@@ -1,6 +1,7 @@
 package xim.core.codec;
 
 import org.tio.websocket.common.util.BASE64Util;
+import xim.core.exception.DecodeBufferLen0Exception;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.Protocol;
 import xim.core.packets.basic.impl.JsonBase64Packet;
@@ -25,7 +26,8 @@ public class JsonTextBase64ContentCodec implements IPacketCodec {
         int textBodyLen = buffer.getInt(); //4byte 文本内容长度
         int binBodyLen = buffer.getInt(); // 4byte 二进制内容长度
         if (textBodyLen <= 0){
-            //todo 抛出协议异常
+            // 抛出协议异常
+            throw new DecodeBufferLen0Exception();
         }
         //计算本次需要的数据长度
         int neededLength = HEADER_LENGTH + textBodyLen + binBodyLen;

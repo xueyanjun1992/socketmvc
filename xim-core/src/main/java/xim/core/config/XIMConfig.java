@@ -1,10 +1,10 @@
 package xim.core.config;
 
 import xim.core.codec.IPacketCodec;
-import xim.core.codec.ProtocolCodecHolder;
-import xim.core.filter.FilterHolder;
+import xim.core.codec.ProtocolCodecHandler;
+import xim.core.filter.FilterHandler;
 import xim.core.filter.IFilter;
-import xim.core.processor.ProcessorMethodHolder;
+import xim.core.processor.ProcessorMethodHandler;
 
 import java.util.Collection;
 import java.util.Set;
@@ -74,15 +74,12 @@ public interface XIMConfig {
      */
     Collection<IPacketCodec> getPacketCodecs();
 
-    default ProcessorMethodHolder getProcessorMethodHolder(){
-        return new ProcessorMethodHolder();
-    }
-    default ProtocolCodecHolder getProtocolCodecHolder(){
-        return new ProtocolCodecHolder();
-    }
-    default FilterHolder getFilterHolder(){
-        return new FilterHolder();
-    }
+    ProcessorMethodHandler getProcessorMethodHandler();
+
+    ProtocolCodecHandler getProtocolCodecHandler();
+
+    FilterHandler getFilterHandler();
+
     /**
      * SSL配置项目
      */

@@ -1,5 +1,6 @@
 package xim.core.codec;
 
+import xim.core.exception.DecodeBufferLen0Exception;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.Protocol;
 import xim.core.packets.basic.TextBodyObject;
@@ -30,7 +31,8 @@ public class JsonSimpleContentCodec implements IPacketCodec{
         byte version = buffer.get(); // 1byte版本号
         int bodyLen = buffer.getInt(); // 消息内容长度
         if (bodyLen <= 0){
-            //todo 抛出协议异常
+            // 抛出协议异常
+            throw new DecodeBufferLen0Exception();
         }
         //计算本次需要的数据长度
         int neededLength = HEADER_LENGTH + bodyLen;

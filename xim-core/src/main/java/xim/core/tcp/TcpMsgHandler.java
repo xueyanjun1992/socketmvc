@@ -31,9 +31,9 @@ public class TcpMsgHandler implements TioServerHandler {
     public TcpMsgHandler(IServerContext serverContext) {
         this.serverContext = serverContext;
         this.componentAdapter = new ImComponentAdapter(
-                serverContext.getImConfig().getProcessorMethodHolder(),
-                serverContext.getImConfig().getProtocolCodecHolder(),
-                serverContext.getImConfig().getFilterHolder());
+                serverContext.getImConfig().getProcessorMethodHandler(),
+                serverContext.getImConfig().getProtocolCodecHandler(),
+                serverContext.getImConfig().getFilterHandler());
         this.packetHandler = new PacketHandler(this.componentAdapter);
     }
 
@@ -88,7 +88,7 @@ public class TcpMsgHandler implements TioServerHandler {
         context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
         // 构造过滤器器链条，并开始执行链条内的任务
-        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters());
+        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters(context,imPacket));
         try {
             filterChain.doFilter(context,null);
         }catch (Exception e){

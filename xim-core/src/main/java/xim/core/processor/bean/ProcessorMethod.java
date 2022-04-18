@@ -1,5 +1,10 @@
 package xim.core.processor.bean;
 
+import javassist.ClassPool;
+import javassist.CtClass;
+import javassist.CtMethod;
+import javassist.bytecode.*;
+import xim.core.processor.annotation.ImBody;
 import xim.core.processor.annotation.ImResponse;
 import xim.core.processor.annotation.ImParam;
 
@@ -14,6 +19,9 @@ import java.util.List;
 
 public class ProcessorMethod {
 
+    /*对应命令码*/
+    private String command;
+
     private String name;
 
     private Processor<?> processor;
@@ -24,11 +32,12 @@ public class ProcessorMethod {
     /*返回值信息*/
     private ProcessorMethodReturn returnObj;
 
-    public ProcessorMethod(Processor<?> processor, Method method) {
-        this(processor,method,getMethodParams(method),getMethodReturn(method));
+    public ProcessorMethod(String cmd,Processor<?> processor, Method method) {
+        this(cmd,processor,method,getMethodParams(method),getMethodReturn(method));
     }
 
-    public ProcessorMethod(Processor<?> processor, Method method, List<ProcessorMethodParam> params,ProcessorMethodReturn returnObj) {
+    public ProcessorMethod(String cmd,Processor<?> processor, Method method, List<ProcessorMethodParam> params,ProcessorMethodReturn returnObj) {
+        this.command = cmd;
         this.processor = processor;
         this.method = method;
         this.params = params;
@@ -36,21 +45,52 @@ public class ProcessorMethod {
         this.name = this.processor.getName() + "#" + this.method.getName();
     }
 
+    /**
+     * 获取方法参数列表
+     * @param method me
+     * @return 封装好的参数列表
+     */
     private static List<ProcessorMethodParam> getMethodParams(Method method){
+        Class<?> clazz = method.getDeclaringClass();
+        Class<?>[] oldParameterTypes = method.getParameterTypes();
         Parameter[] parameters = method.getParameters();
-        List<ProcessorMethodParam> params = new ArrayList<>(parameters.length);
-        for (Parameter parameter : parameters) {
-            ImParam paramAnnotation = parameter.getAnnotation(ImParam.class);
-            String paramName = null;
-            if (paramAnnotation != null){
-                paramName = paramAnnotation.value();
-            }
-            Type paramType = parameter.getParameterizedType();
-            Class<?> paramClazz = parameter.getType();
-            params.add(new ProcessorMethodParam(paramName,paramClazz,paramType));
+        List<ProcessorMethodParam> processorMethodParams = new ArrayList<>(parameters.length);
 
+        // 采用java字节码分析获取参数列表
+        ClassPool pool = ClassPool.getDefault();
+        try {
+            CtClass clz = pool.get(clazz.getName());
+            CtClass[] params = new CtClass[oldParameterTypes.length];
+            for (int i = 0; i < oldParameterTypes.length; i++) {
+                params[i] = pool.getCtClass(oldParameterTypes[i].getName());
+            }
+            CtMethod cm = clz.getDeclaredMethod(method.getName(), params);
+            MethodInfo methodInfo = cm.getMethodInfo();
+            CodeAttribute codeAttribute = methodInfo.getCodeAttribute();
+            LocalVariableAttribute paramAttr = (LocalVariableAttribute) codeAttribute
+                    .getAttribute(LocalVariableAttribute.tag);
+            int pos = Modifier.isStatic(cm.getModifiers()) ? 0 : 1;
+
+            for (int i = 0; i < parameters.length; i++) {
+                Parameter parameter = parameters[i];
+                ImParam imParamAnnotation = parameter.getAnnotation(ImParam.class);
+                ImBody imBodyAnnotation = parameter.getAnnotation(ImBody.class);
+                String paramName = null;
+                if (imBodyAnnotation == null){
+                    if (imParamAnnotation != null){
+                        paramName = imParamAnnotation.value();
+                    }else {
+                        paramName = paramAttr.variableName(i + pos);
+                    }
+                }
+                Type paramType = parameter.getParameterizedType();
+                Class<?> paramClazz = parameter.getType();
+                processorMethodParams.add(new ProcessorMethodParam(paramName,paramClazz,paramType));
+            }
+        }catch (Exception e){
+            e.printStackTrace();
         }
-        return params;
+        return processorMethodParams;
     }
 
     private static ProcessorMethodReturn getMethodReturn(Method method){
@@ -61,6 +101,14 @@ public class ProcessorMethod {
             returnName = responseAnnotation.returnName();
         }
        return new ProcessorMethodReturn(returnName,annotatedReturnType.getType(),method.getReturnType());
+    }
+
+    public String getCommand() {
+        return command;
+    }
+
+    public void setCommand(String command) {
+        this.command = command;
     }
 
     public Processor<?> getProcessor() {

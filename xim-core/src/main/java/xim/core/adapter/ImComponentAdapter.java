@@ -1,13 +1,13 @@
 package xim.core.adapter;
 
-import xim.core.XIM;
 import xim.core.codec.IPacketCodec;
-import xim.core.codec.ProtocolCodecHolder;
-import xim.core.filter.FilterHolder;
+import xim.core.codec.ProtocolCodecHandler;
+import xim.core.context.IContext;
+import xim.core.filter.FilterHandler;
 import xim.core.filter.IFilter;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.Protocol;
-import xim.core.processor.ProcessorMethodHolder;
+import xim.core.processor.ProcessorMethodHandler;
 import xim.core.processor.bean.ProcessorMethod;
 import java.nio.ByteBuffer;
 import java.util.List;
@@ -15,14 +15,14 @@ import java.util.List;
 public class ImComponentAdapter {
 
 
-    private final ProcessorMethodHolder processorMethodHolder;
-    private final ProtocolCodecHolder protocolCodecHolder;
-    private final FilterHolder filterHolder;
+    private final ProcessorMethodHandler processorMethodHandler;
+    private final ProtocolCodecHandler protocolCodecHandler;
+    private final FilterHandler filterHandler;
 
-    public ImComponentAdapter(ProcessorMethodHolder processorMethodHolder, ProtocolCodecHolder protocolCodecHolder, FilterHolder filterHolder) {
-        this.processorMethodHolder = processorMethodHolder;
-        this.protocolCodecHolder = protocolCodecHolder;
-        this.filterHolder = filterHolder;
+    public ImComponentAdapter(ProcessorMethodHandler processorMethodHandler, ProtocolCodecHandler protocolCodecHandler, FilterHandler filterHandler) {
+        this.processorMethodHandler = processorMethodHandler;
+        this.protocolCodecHandler = protocolCodecHandler;
+        this.filterHandler = filterHandler;
     }
 
     public IPacketCodec identifyCodec(ByteBuffer buffer){
@@ -34,20 +34,20 @@ public class ImComponentAdapter {
     }
 
     public IPacketCodec identifyCodec(Protocol protocol){
-        return protocolCodecHolder.get(protocol);
+        return protocolCodecHandler.getProtocolCodec(protocol);
     }
 
     public IPacketCodec identifyCodec(Byte version){
-        return protocolCodecHolder.get(version);
+        return protocolCodecHandler.getProtocolCodec(version);
     }
 
     public ProcessorMethod identifyProcessorMethod(IPacket packet){
         String cmd = packet.getCommand();
-        return processorMethodHolder.get(cmd);
+        return processorMethodHandler.getProcessorMethod(cmd);
     }
 
-    public List<IFilter> getFilters(){
-        return filterHolder.getAllFilters();
+    public List<IFilter> getFilters(IContext context, IPacket packet){
+        return filterHandler.getFilters( context,  packet);
     }
 
 }

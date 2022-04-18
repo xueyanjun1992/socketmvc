@@ -23,7 +23,12 @@ import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Optional;
 
-public class CommandDispatcherFilter implements IFilter {
+/**
+ * 命令调度程序过滤器
+ * 识别命令码对应的处理器函数并调度执行
+ * @author xueyanjun
+ */
+public class CommandDispatcherFilter extends AbstractFilter {
 
     private final Logger logger = LoggerFactory.getLogger(CommandDispatcherFilter.class);
 
@@ -65,7 +70,7 @@ public class CommandDispatcherFilter implements IFilter {
         if (command == null) {
             throw new IllegalArgumentException("参数异常，报文中必须包含cmd");
         }
-        return context.getServerContext().getImConfig().getProcessorMethodHolder().get(command);
+        return context.getServerContext().getImConfig().getProcessorMethodHandler().getProcessorMethod(command);
     }
 
     /**
@@ -235,5 +240,6 @@ public class CommandDispatcherFilter implements IFilter {
             }
         return imPacket;
     }
+
 
 }
