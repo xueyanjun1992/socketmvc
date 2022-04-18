@@ -54,12 +54,19 @@ public class ImServerContext implements IServerContext {
         return imConfig;
     }
 
-    private String getType() {
-        return server.getName();
+    private String getType(ChannelContext context) {
+        String name = context.getTioConfig().getName();
+        return switch (name){
+           case "xim-ws-server" -> "ws";
+           case "xim-tcp-server" -> "tcp";
+           default -> server.getName();
+        };
     }
 
     protected IContext getImContext(ChannelContext context){
-        return new ImChannelContext(context,getType());
+        ImChannelContext imContext = new ImChannelContext(context, getType(context));
+        imContext.setServerContext(this);
+        return imContext;
     }
 
     protected List<IContext> getImContext(SetWithLock<ChannelContext> contexts){
