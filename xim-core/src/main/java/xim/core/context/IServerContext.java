@@ -9,46 +9,42 @@ import java.util.List;
 
 public interface IServerContext {
 
-    public Object getAttr(String key);
+    Object getAttr(String key);
+    Object setAttr(String key, Object val);
+    ImServer getServer();
+    TioConfig getIoConfig();
+    XIMConfig getImConfig();
+    List<IContext> getByUser(String user);
+    ListWithLock<IContext> getByUserWithLock(String user);
+    List<IContext> getByGroup(String group);
+    ListWithLock<IContext> getByGroupWithLock(String group);
+    void send(ListWithLock<IContext> contexts, IPacket packet);
+    void send(IContext context,IPacket packet);
+    void sendToUser(String user, IPacket packet);
+    void sendToGroup(String group, IPacket packet);
+    void bindUser(IContext context,String user);
+    void bindGroup(IContext context,String group);
+    void unbindUser(IContext context,String user);
+    void unbindUser(String user);
+    void unbindGroup(IContext context,String group);
+    void unbindGroup(String group,String user);
+    boolean getUserIsOnline(String user);
+    void close(IContext context);
 
-    public Object setAttr(String key, Object val);
+    /**
+     * 将客户端设置进黑名单
+     */
+    void setContextToBlacklist(IContext context);
 
-    public ImServer getServer();
+    /**
+     * 从黑名单中删除客户端
+     */
+    void delContextFromBlacklist(IContext context);
 
-    public TioConfig getIoConfig();
-
-    public XIMConfig getImConfig();
-
-    public List<IContext> getByUser(String user);
-
-    public ListWithLock<IContext> getByUserWithLock(String user);
-
-    public List<IContext> getByGroup(String group);
-
-    public ListWithLock<IContext> getByGroupWithLock(String group);
-
-    public void send(ListWithLock<IContext> contexts, IPacket packet);
-
-    public void send(IContext context,IPacket packet);
-
-    public void sendToUser(String user, IPacket packet);
-
-    public void sendToGroup(String group, IPacket packet);
-
-    public void bindUser(IContext context,String user);
-
-    public void bindGroup(IContext context,String group);
-
-    public void unbindUser(IContext context,String user);
-
-    public void unbindUser(String user);
-
-    public void unbindGroup(IContext context,String group);
-
-    public void unbindGroup(String group,String user);
-
-    public boolean getUserIsOnline(String user);
-
-    public void close(IContext context);
+    /**
+     * 查看客户端是否在黑名单中
+     * @return true在黑名单中，false不在
+     */
+    boolean isContextInBlacklist(IContext context);
 
 }

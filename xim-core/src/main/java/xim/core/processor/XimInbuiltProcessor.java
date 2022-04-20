@@ -18,7 +18,7 @@ public class XimInbuiltProcessor {
      * @param packet 消息包
      * @param context tcp上下文
      */
-    @ImCommand("/beat-heart")
+    @ImCommand("beat-heart")
     public void beatHeart(JsonBasicPacket packet, IContext context){
         BeatHeartMessage beatHeartMessage = JsonKit.toBean(packet.getTextBodyAsStr(), BeatHeartMessage.class);
         if (beatHeartMessage != null && beatHeartMessage.getContent() != null){

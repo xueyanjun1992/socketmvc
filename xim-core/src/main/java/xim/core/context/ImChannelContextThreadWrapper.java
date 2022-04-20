@@ -83,4 +83,50 @@ public class ImChannelContextThreadWrapper extends ImChannelContext {
     public void close() {
         getContext().close();
     }
+
+    @Override
+    public IServerContext getServerContext() {
+        return getContext().getServerContext();
+    }
+
+    @Override
+    public void setServerContext(IServerContext serverContext) {
+        getContext().setServerContext(serverContext);
+    }
+
+    /**
+     * 将客户端设置进黑名单
+     */
+    @Override
+    public void setContextToBlacklist() {
+        getContext().setContextToBlacklist();
+    }
+
+    /**
+     * 从黑名单中删除客户端
+     */
+    @Override
+    public void delContextFromBlacklist() {
+        getContext().delContextFromBlacklist();
+    }
+
+    /**
+     * 查看客户端是否在黑名单中
+     *
+     * @return true在黑名单中，false不在
+     */
+    @Override
+    public boolean isContextInBlacklist() {
+        return getContext().isContextInBlacklist();
+    }
+
+    @Override
+    public String getClientIp() {
+        return getContext().getClientIp();
+    }
+
+    @Override
+    public int getClientPort() {
+        return getContext().getClientPort();
+    }
 }

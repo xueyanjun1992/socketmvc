@@ -15,6 +15,7 @@ import xim.core.ws.WsMsgHandler;
 import xim.core.ws.WsServer;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
 
@@ -79,8 +80,10 @@ public class ImServer {
 
         // 初始化业务处理器
         try {
-            Set<String> packages = ximConfig.getProcessorScanPackage();
+            Set<String> userPackages = Optional.ofNullable(ximConfig.getProcessorScanPackage()).orElse(Set.of());
+            Set<String> packages = new LinkedHashSet<>(userPackages.size()+1);
             packages.add("xim.core.processor");
+            packages.addAll(userPackages);
             ximConfig.getProcessorMethodHandler().init(packages);
         } catch (InvocationTargetException | NoSuchMethodException | InstantiationException | IllegalAccessException e) {
             e.printStackTrace();

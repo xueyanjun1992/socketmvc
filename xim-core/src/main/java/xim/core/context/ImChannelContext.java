@@ -97,6 +97,42 @@ public class ImChannelContext implements IContext {
         Tio.close(target,null);
     }
 
+    /**
+     * 将客户端设置进黑名单
+     */
+    @Override
+    public void setContextToBlacklist() {
+        Tio.IpBlacklist.add(getConfig(),getClientIp());
+    }
+
+    /**
+     * 从黑名单中删除客户端
+     */
+    @Override
+    public void delContextFromBlacklist() {
+        Tio.IpBlacklist.remove(getConfig(),getClientIp());
+    }
+
+    /**
+     * 查看客户端是否在黑名单中
+     *
+     * @return true在黑名单中，false不在
+     */
+    @Override
+    public boolean isContextInBlacklist() {
+        return Tio.IpBlacklist.isInBlacklist(getConfig(),getClientIp());
+    }
+
+    @Override
+    public String getClientIp() {
+        return target.getClientNode().getIp();
+    }
+
+    @Override
+    public int getClientPort() {
+        return target.getClientNode().getPort();
+    }
+
     private IOPacket wrapPacket(IPacket packet){
         if (StringUtils.isEmpty(packet.getCommand())){
             IPacket thisPacket = this.getPacket();

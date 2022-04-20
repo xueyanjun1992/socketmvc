@@ -162,4 +162,35 @@ public class ImServerContext implements IServerContext {
         context.close();
     }
 
+    /**
+     * 将客户端设置进黑名单
+     *
+     * @param context 网络连接上下文
+     */
+    @Override
+    public void setContextToBlacklist(IContext context) {
+        context.setContextToBlacklist();
+    }
+
+    /**
+     * 从黑名单中删除客户端
+     *
+     * @param context 网络连接上下文
+     */
+    @Override
+    public void delContextFromBlacklist(IContext context) {
+        context.delContextFromBlacklist();
+    }
+
+    /**
+     * 查看客户端是否在黑名单中
+     *
+     * @param context 网络连接上下文
+     * @return true在黑名单中，false不在
+     */
+    @Override
+    public boolean isContextInBlacklist(IContext context) {
+        return context.isContextInBlacklist();
+    }
+
 }

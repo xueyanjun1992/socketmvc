@@ -88,8 +88,8 @@ public class ProcessorMethodHandler {
         if (commandAnnotation != null) {
             String methodCmd = commandAnnotation.value();
             String rootCmd = Optional.ofNullable(processor.getCommand()).orElse("/");
-            if (!methodCmd.startsWith("/@")){
-                methodCmd = Path.of(rootCmd, methodCmd).toString();
+            if (!rootCmd.startsWith("/@")){
+                methodCmd = Path.of("/",rootCmd, methodCmd).toString();
             }else {
                 methodCmd = rootCmd + methodCmd;
             }
@@ -109,13 +109,12 @@ public class ProcessorMethodHandler {
             // 非内置处理器
             ProcessorMethod pre = PROCESSOR_METHOD_MAP.put(cmd, method);
             if (pre != null) {
-                throw new AmbiguousProcessorMethodCommandException("存在相同的命令码 ：" + cmd);
+                throw new AmbiguousProcessorMethodCommandException(String.format("存在模糊的命令码=> [cmd: %s,method: %s]",cmd,method.getName()));
             }
         } else {
             // 以 /@ 开头的命令码为框架内置的处理器，可以进行覆盖
             PROCESSOR_METHOD_MAP.put(cmd, method);
         }
-        method.getProcessor().setCommand(null);
     }
 
 
