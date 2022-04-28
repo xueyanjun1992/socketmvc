@@ -22,7 +22,7 @@ public class JsonTextBinContentCodec implements IPacketCodec{
      * @return packet
      */
     @Override
-    public JsonBinPacket decode(ByteBuffer buffer) {
+    public IPacket decode(ByteBuffer buffer) {
         int readableLength = getBufferReadableLength(buffer);
         // 数据包可读长度小于5，证明数据不够（5代表协议头部有5bytes,1byte协议版本号码，4byte报文内容的长度）
         if (readableLength < HEADER_LENGTH){
@@ -45,12 +45,22 @@ public class JsonTextBinContentCodec implements IPacketCodec{
             buffer.get(textBodyBytes);
             byte[] binBodyBytes = new byte[binBodyLen];
             buffer.get(binBodyBytes);
-            return new JsonBinPacket(
-                    JsonKit.toBean(BytesUtils.bytesToString(textBodyBytes),JsonObjTextBody.class),binBodyBytes);
+            return createPacket(textBodyBytes,binBodyBytes);
         }
 
         return null;
 
+    }
+
+    /**
+     * 创建协议包
+     * @param textBodyBytes 文本内容
+     * @param binBodyBytes 二进制内容
+     * @return packet
+     */
+    protected IPacket createPacket(byte[] textBodyBytes,byte[] binBodyBytes){
+        return new JsonBinPacket(
+                JsonKit.toBean(BytesUtils.bytesToString(textBodyBytes),JsonObjTextBody.class),binBodyBytes);
     }
 
     /**

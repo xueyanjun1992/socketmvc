@@ -1,9 +1,11 @@
 package xim.core.packets.basic.impl;
 
+import com.alibaba.fastjson.JSONException;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.annotation.JSONField;
 import com.alibaba.fastjson.parser.ParserConfig;
 import com.alibaba.fastjson.util.TypeUtils;
+import xim.core.exception.CouldNotCastFieldTypeException;
 import xim.core.exception.CouldNotGetFieldException;
 import xim.core.packets.TypeReference;
 import xim.core.packets.basic.IPacket;
@@ -294,8 +296,12 @@ public class JsonObjTextBody implements TextBodyObj, Serializable {
             return null;
         }
         checkParam(key,param);
-
-        return castBodyToJsonObj(param).getObject(key,clazz);
+        Object obj = castBodyToJsonObj(param).get(key);
+        try {
+            return TypeUtils.cast(obj, clazz, ParserConfig.getGlobalInstance());
+        }catch (JSONException e){
+            throw new CouldNotCastFieldTypeException(String.format("参数%s 类型转换异常，期望：%s ,实际：%s",key,obj.getClass(),clazz), e);
+        }
     }
 
     @Override
@@ -305,8 +311,12 @@ public class JsonObjTextBody implements TextBodyObj, Serializable {
             return null;
         }
         checkParam(key,param);
-
-        return castBodyToJsonObj(param).getObject(key,type);
+        Object obj = castBodyToJsonObj(param).get(key);
+        try {
+            return TypeUtils.cast(obj, type, ParserConfig.getGlobalInstance());
+        }catch (JSONException e){
+            throw new CouldNotCastFieldTypeException(String.format("参数%s 类型转换异常，期望：%s ,实际：%s",key,obj.getClass(),type), e);
+        }
     }
 
     private void checkParam(String key,Object param){

@@ -4,6 +4,7 @@ import xim.core.exception.DecodeBufferLen0Exception;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.Protocol;
 import xim.core.packets.basic.TextBodyObj;
+import xim.core.packets.basic.impl.JsonBinPacket;
 import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.packets.basic.impl.JsonSimplePacket;
 import xim.core.util.BytesUtils;
@@ -21,7 +22,7 @@ public class JsonSimpleContentCodec implements IPacketCodec{
      * @return packet
      */
     @Override
-    public JsonSimplePacket decode(ByteBuffer buffer) {
+    public IPacket decode(ByteBuffer buffer) {
         int position = buffer.position();
         int limit = buffer.limit();
         int readableLength = limit-position;
@@ -43,14 +44,22 @@ public class JsonSimpleContentCodec implements IPacketCodec{
         if (isDataEnough < 0) {
             return null;
         } else { //组包成功
-            IPacket imPacket;
             byte[] bodyBytes = new byte[bodyLen];
             buffer.get(bodyBytes);
 
-            String textBody = BytesUtils.bytesToString(bodyBytes);
-            return new JsonSimplePacket(JsonKit.toBean(textBody,JsonObjTextBody.class));
+            return createPacket(bodyBytes);
         }
 
+    }
+
+    /**
+     * 创建协议包
+     * @param bodyBytes 文本内容
+     * @return packet
+     */
+    protected IPacket createPacket(byte[] bodyBytes){
+        String textBody = BytesUtils.bytesToString(bodyBytes);
+        return new JsonSimplePacket(JsonKit.toBean(textBody,JsonObjTextBody.class));
     }
 
     /**
