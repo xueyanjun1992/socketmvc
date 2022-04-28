@@ -8,6 +8,7 @@ import org.tio.core.intf.Packet;
 import xim.core.adapter.ImComponentAdapter;
 import xim.core.packets.IOPacket;
 import xim.core.packets.basic.IPacket;
+import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.packets.basic.impl.JsonSimplePacket;
 import xim.core.packets.biz.BeatHeartMessage;
 import xim.core.util.JsonKit;
@@ -70,6 +71,6 @@ public class XimClientHandler implements TioClientHandler {
     @Override
     public Packet heartbeatPacket(ChannelContext channelContext) {
         String s = JsonKit.toJSONString(new BeatHeartMessage());
-        return new IOPacket(new JsonSimplePacket(s));
+        return new IOPacket(new JsonSimplePacket(new JsonObjTextBody()));
     }
 }

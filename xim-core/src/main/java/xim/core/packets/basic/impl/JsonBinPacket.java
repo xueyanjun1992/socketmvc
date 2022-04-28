@@ -1,6 +1,7 @@
 package xim.core.packets.basic.impl;
 
 import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import xim.core.packets.basic.IFilePacket;
 import xim.core.packets.basic.IMultiFilePacket;
 import xim.core.packets.basic.JsonBasicPacket;
@@ -13,6 +14,7 @@ import java.io.Serializable;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMultiFilePacket, Serializable {
 
@@ -25,22 +27,13 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
     protected ImFile file;
     protected ImMultiFile multiFile;
 
-    public JsonBinPacket(String textBody, byte[] binBody) {
+    public JsonBinPacket(JsonObjTextBody textBody, byte[] binBody) {
         this.textBody = textBody;
         this.binBody = binBody;
     }
 
-    public JsonBinPacket(String textBody, ImFile file) throws IOException {
+    public JsonBinPacket(JsonObjTextBody textBody, ImMultiFile files) throws IOException {
         this.textBody = textBody;
-        this.binBody = file.getBytes();
-        this.file = file;
-        this.getTextBodyAsObject().put(FILENAME_KEY, file.getFileName());
-        this.getTextBodyAsObject().put(FILE_TYPE_KEY, 0);
-    }
-
-    public JsonBinPacket(String textBody, ImMultiFile files) throws IOException {
-        this.textBody = textBody;
-
         int totalLen = 0;
         for (ImFile imFile : files) {
             totalLen = totalLen+imFile.getSize();
@@ -56,10 +49,20 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
         this.binBody = buffer.array();
         this.multiFile = files;
 
-        this.getTextBodyAsObject().put(MULTI_FILENAMES_KEY, filenames);
-        this.getTextBodyAsObject().put(MULTI_FILE_LENS_KEY, fileLengths);
-        this.getTextBodyAsObject().put(FILE_TYPE_KEY, 1);
+        this.getTextBodyAsObj().setHeader(MULTI_FILENAMES_KEY, filenames);
+        this.getTextBodyAsObj().setHeader(MULTI_FILE_LENS_KEY, fileLengths);
+        this.getTextBodyAsObj().setHeader(FILE_TYPE_KEY, 1);
     }
+
+    public JsonBinPacket(JsonObjTextBody textBody, ImFile file) throws IOException {
+        this.textBody = textBody;
+        this.file = file;
+        this.binBody = file.getBytes();
+        this.getTextBodyAsObj().setHeader(FILENAME_KEY, file.getFileName());
+        this.getTextBodyAsObj().setHeader(FILE_TYPE_KEY, 0);
+    }
+
+
 
     @Override
     public byte protocolVersion() {
@@ -73,13 +76,13 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
 
     @Override
     public ImFile getFile() {
-        JsonTextBody textBody = getTextBodyAsObject();
-        Integer uploadType = textBody.getInteger(FILE_TYPE_KEY);
+        JSONObject headers = this.getTextBodyAsObj().getHeaders();
+        Integer uploadType = headers.getInteger(FILE_TYPE_KEY);
         if (uploadType != null){
             if (uploadType ==0){
                 //  0代表按照单文件解析方式取二进制内容解析成文件
                 if (file == null) {
-                    byte[] binBody = getBinBodyAsBytes();
+                    byte[] binBody = getFileBinary();
                     if (binBody != null && binBody.length > 0){
                         file = new ImFile(binBody, getFilename());
                         int partTotalNumber = getPartTotalNumber();
@@ -104,12 +107,12 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
     }
 
     @Override
-    public JsonTextBody getTextBody() {
-        return getTextBodyAsObject();
+    public Map<String, Object> getFileBinaryDesc() {
+        return getTextBodyAsObj().getHeaders();
     }
 
     @Override
-    public byte[] getBinBody() {
+    public byte[] getFileBinary() {
         return getBinBodyAsBytes();
     }
 
@@ -117,9 +120,9 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
     @Override
     public ImMultiFile getMultiFile() {
         if (multiFile == null) {
-            JsonTextBody textBody = this.getTextBodyAsObject();
-            JSONArray filenames = textBody.getJSONArray(MULTI_FILENAMES_KEY);
-            JSONArray fileLengths = textBody.getJSONArray(MULTI_FILE_LENS_KEY);
+            JSONObject headers = this.getTextBodyAsObj().getHeaders();
+            JSONArray filenames = headers.getObject(MULTI_FILENAMES_KEY,JSONArray.class);
+            JSONArray fileLengths = headers.getObject(MULTI_FILE_LENS_KEY,JSONArray.class);
             if (filenames == null || filenames.isEmpty()) {
                 return null;
             }

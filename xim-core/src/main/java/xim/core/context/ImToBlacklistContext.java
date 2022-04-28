@@ -71,7 +71,7 @@ public class ImToBlacklistContext extends ImChannelContext{
     }
 
     @Override
-    public TioConfig getConfig() {
+    public TioConfig getIoConfig() {
         return this.ioConfig;
     }
 
@@ -81,8 +81,9 @@ public class ImToBlacklistContext extends ImChannelContext{
     }
 
     @Override
-    public void sendToUser(String user, IPacket packet) {
+    public boolean sendToUser(String user, IPacket packet) {
         throwBlacklistEx();
+        return Boolean.FALSE;
     }
 
     @Override

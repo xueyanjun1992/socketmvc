@@ -1,5 +1,9 @@
 package xim.core.exception;
 
+/**
+ * 解码缓冲区长度不足异常
+ * @author xueyanjun
+ */
 public class DecodeBufferLen0Exception extends RuntimeException{
     /**
      * Constructs a new runtime exception with {@code null} as its

@@ -1,5 +1,9 @@
 package xim.core.exception;
 
+/**
+ * 黑名单上下文操作异常
+ * @author xueyanjun
+ */
 public class ImToBlacklistContextOperateException extends RuntimeException{
     /**
      * Constructs a new runtime exception with {@code null} as its

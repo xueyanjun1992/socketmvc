@@ -19,14 +19,9 @@ public class XimInbuiltProcessor {
      * @param context tcp上下文
      */
     @ImCommand("beat-heart")
-    public void beatHeart(JsonBasicPacket packet, IContext context){
-        BeatHeartMessage beatHeartMessage = JsonKit.toBean(packet.getTextBodyAsStr(), BeatHeartMessage.class);
-        if (beatHeartMessage != null && beatHeartMessage.getContent() != null){
-            beatHeartMessage.setContent((byte) 2);
-            packet.setTextBody(JsonKit.toJSONString(beatHeartMessage));
-            // 给客户端回复心跳包
-            context.send(packet);
-        }
+    public IPacket beatHeart(JsonBasicPacket packet, IContext context){
+        // 给客户端回复心跳包
+        return packet;
     }
 
     @ImCommand("ws-handshake")

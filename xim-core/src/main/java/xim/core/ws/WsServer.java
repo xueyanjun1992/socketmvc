@@ -36,11 +36,13 @@ public class WsServer extends WsServerStarter {
     }
 
     public TioServer getTioServer() {
-        return this.server;
+        if (this.server == null){
+            this.server = new TcpServer(super.getTioServerConfig());
+        }
+        return server;
     }
 
     public void start() throws IOException {
-        server = new TcpServer(super.getTioServerConfig());
-        server.start(super.getWsServerConfig().getBindIp(), super.getWsServerConfig().getBindPort());
+        getTioServer().start(super.getWsServerConfig().getBindIp(), super.getWsServerConfig().getBindPort());
     }
 }

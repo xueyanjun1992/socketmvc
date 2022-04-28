@@ -9,6 +9,7 @@ import org.tio.client.intf.TioClientListener;
 import org.tio.core.Node;
 import org.tio.core.Tio;
 import xim.core.packets.IOPacket;
+import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.packets.basic.impl.JsonSimplePacket;
 
 
@@ -43,7 +44,7 @@ public class XimClientStarter {
     }
 
     private static void send() throws Exception {
-        JsonSimplePacket jsonSimplePacket = new JsonSimplePacket("{\"age\":\"1333\",\"@cmd\":\"/chat/p2\"}");
+        JsonSimplePacket jsonSimplePacket = new JsonSimplePacket(null);
 
         Tio.send(clientChannelContext, new IOPacket(jsonSimplePacket));
     }

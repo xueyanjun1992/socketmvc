@@ -1,8 +1,10 @@
 package xim.core.processor.bean;
 
+import com.alibaba.fastjson.JSONObject;
 import xim.core.context.IContext;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.impl.JsonBinPacket;
+import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.packets.basic.impl.JsonSimplePacket;
 import xim.core.packets.biz.ImFile;
 import xim.core.packets.biz.ImMultiFile;
@@ -12,7 +14,6 @@ import xim.core.util.StringUtils;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Type;
-import java.util.Optional;
 
 public class ProcessorMethodReturn {
 
@@ -45,29 +46,36 @@ public class ProcessorMethodReturn {
             optimizer = new ValOptimizer() {
                 @Override
                 public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                    return (IPacket)returnVal;
+                    IPacket returnPacket = (IPacket) returnVal;
+                    returnPacket.setEcho(packet.getEcho());
+                    return returnPacket;
                 }
             };
         } else if (returnClass.equals(ImFile.class) ) {
             optimizer = new ValOptimizer() {
                 @Override
                 public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                    String callback = packet.getClientCallback();
+                    String callback = packet.getEcho();
+                    JsonObjTextBody textBody = new JsonObjTextBody();
+                    textBody.setEcho(callback);
                     try {
-                        return new JsonBinPacket("{\"@iscb\":true,\"@cbn\":\"%s\"}".formatted(callback), (ImFile)returnVal);
+                        return new JsonBinPacket(textBody, (ImFile)returnVal);
                     } catch (IOException e) {
-                        throw new RuntimeException(e);
+                        e.printStackTrace();
                     }
+                    return null;
                 }
             };
         } else if (returnClass.equals(File.class)) {
             optimizer = new ValOptimizer() {
                 @Override
                 public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                    String callback = packet.getClientCallback();
+                    String callback = packet.getEcho();
+                    JsonObjTextBody textBody = new JsonObjTextBody();
+                    textBody.setEcho(callback);
                     try {
                         ImFile imFile = new ImFile((File) returnVal);
-                        return new JsonBinPacket("{\"@iscb\":true,\"@cbn\":\"%s\"}".formatted(callback), imFile);
+                        return new JsonBinPacket(textBody , imFile);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
@@ -77,9 +85,11 @@ public class ProcessorMethodReturn {
             optimizer = new ValOptimizer() {
                 @Override
                 public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                    String callback = packet.getClientCallback();
+                    String callback = packet.getEcho();
+                    JsonObjTextBody textBody = new JsonObjTextBody();
+                    textBody.setEcho(callback);
                     try {
-                        return new JsonBinPacket("{\"@iscb\":true,\"@cbn\":\"%s\"}".formatted(callback), (ImMultiFile)returnVal);
+                        return new JsonBinPacket(textBody, (ImMultiFile)returnVal);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
@@ -90,16 +100,34 @@ public class ProcessorMethodReturn {
             if (returnClass.equals(String.class)
                     || ClassUtils.classAssignableFrom(returnClass, Number.class)
                     || returnClass.isPrimitive()) {
-                optimizer = new ValOptimizer() {
-                    @Override
-                    public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                        String retName = Optional.ofNullable(returnName).orElse("ximParam");
-                        String callback = packet.getClientCallback();
-                        String result = "{\"%s\":\"%s\",\"@iscb\":true,\"@cbn\":\"%s\"}"
-                                .formatted(retName, returnVal, callback);
-                        return new JsonSimplePacket(result);
-                    }
-                };
+
+                if (StringUtils.isEmpty(returnName)){
+                    optimizer = new ValOptimizer() {
+                        @Override
+                        public IPacket value(IContext context, IPacket packet, Object returnVal) {
+                            String callback = packet.getEcho();
+                            JsonObjTextBody textBody = new JsonObjTextBody();
+                            textBody.setEcho(callback);
+                            textBody.setBody(returnVal);
+                            return new JsonSimplePacket(textBody);
+                        }
+                    };
+                }else {
+                    optimizer = new ValOptimizer() {
+                        @Override
+                        public IPacket value(IContext context, IPacket packet, Object returnVal) {
+                            String callback = packet.getEcho();
+                            JsonObjTextBody textBody = new JsonObjTextBody();
+                            textBody.setEcho(callback);
+
+                            JSONObject body = new JSONObject();
+                            body.put(returnName,returnVal);
+                            textBody.setBody(body);
+                            return new JsonSimplePacket(textBody);
+                        }
+                    };
+                }
+
             } else {
 
 
@@ -107,11 +135,11 @@ public class ProcessorMethodReturn {
                     optimizer = new ValOptimizer() {
                         @Override
                         public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                            String callback = packet.getClientCallback();
-                            String result = JsonKit.toJSONString(returnVal);
-                            result = result.substring(0, result.length() - 1)
-                                    + ",\"@iscb\":true,\"@cbn\":\"" + callback + "\"}";
-                            return new JsonSimplePacket(result);
+                            String callback = packet.getEcho();
+                            JsonObjTextBody textBody = new JsonObjTextBody();
+                            textBody.setEcho(callback);
+                            textBody.setBody(returnVal);
+                            return new JsonSimplePacket(textBody);
                         }
                     };
 
@@ -120,10 +148,14 @@ public class ProcessorMethodReturn {
                     optimizer = new ValOptimizer() {
                         @Override
                         public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                            String callback = packet.getClientCallback();
-                            String result = "{\"@iscb\":true,\"@cbn\":\"%s\",\"%s\":%s}"
-                                    .formatted(callback, returnName, JsonKit.toJSONString(returnVal));
-                            return new JsonSimplePacket(result);
+                            String callback = packet.getEcho();
+                            JsonObjTextBody textBody = new JsonObjTextBody();
+                            textBody.setEcho(callback);
+
+                            JSONObject body = new JSONObject();
+                            body.put(returnName,returnVal);
+                            textBody.setBody(body);
+                            return new JsonSimplePacket(textBody);
                         }
                     };
 

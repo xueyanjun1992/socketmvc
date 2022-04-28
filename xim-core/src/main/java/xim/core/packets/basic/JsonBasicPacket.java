@@ -1,19 +1,16 @@
 package xim.core.packets.basic;
 
-import xim.core.packets.basic.impl.JsonTextBody;
-import xim.core.util.JsonKit;
-
+import xim.core.packets.basic.impl.JsonObjTextBody;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
 public abstract non-sealed class JsonBasicPacket implements IPacket {
 
+
     /**
      * 文本内容
      */
-    protected String textBody;
-
-    protected JsonTextBody textBodyWithJSON;
+    protected JsonObjTextBody textBody;
     /**
      * 二进制内容
      */
@@ -32,30 +29,25 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
     protected JsonBasicPacket(){}
 
 
-
     public void setBinBody(byte[] body) {
         this.binBody = body;
     }
 
-    public void setTextBody(String textBody) {
-        this.textBodyWithJSON = null;
+    public void setTextBody(JsonObjTextBody textBody) {
         this.textBody = textBody;
     }
 
     @Override
     public String getTextBodyAsStr() {
-        if (textBody == null && textBodyWithJSON != null){
-            textBody = textBodyWithJSON.toString();
-        }
-        return textBody;
+        return textBody.toString();
     }
 
     @Override
-    public JsonTextBody getTextBodyAsObject() {
-        if (textBodyWithJSON == null){
-            textBodyWithJSON = JsonKit.toBean(getTextBodyAsStr(),JsonTextBody.class);
+    public JsonObjTextBody getTextBodyAsObj() {
+        if (textBody == null){
+            textBody = new JsonObjTextBody();
         }
-        return textBodyWithJSON;
+        return textBody;
     }
 
     @Override
@@ -76,31 +68,67 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
         if (command != null && !command.isBlank()){
             return command;
         }
-        TextBodyObject textBodyAsJSON = this.getTextBodyAsObject();
+        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
         if (command == null && textBodyAsJSON != null){
-            command = textBodyAsJSON.getString(CMD_KEY);
+            command = textBodyAsJSON.getCommand();
         }
         return command;
     }
 
     public void setCommand(String cmd){
         this.command = cmd;
-        JsonTextBody textBodyAsJSON = this.getTextBodyAsObject();
+        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
         if (textBodyAsJSON == null){
-            textBodyAsJSON = new JsonTextBody();
+            textBodyAsJSON = new JsonObjTextBody();
         }
-        textBodyAsJSON.put(CMD_KEY,cmd);
+        textBodyAsJSON.setCommand(cmd);
     }
 
     @Override
-    public String getClientCallback(){
+    public String getEcho(){
         if (clientCallbackName != null && !clientCallbackName.isBlank()){
             return clientCallbackName;
         }
-        TextBodyObject textBodyAsJSON = this.getTextBodyAsObject();
+        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
         if (clientCallbackName == null && textBodyAsJSON != null){
-            clientCallbackName = textBodyAsJSON.getString(CLIENT_CALLBACK_KEY);
+            clientCallbackName = textBodyAsJSON.getEcho();
         }
         return clientCallbackName;
+    }
+
+    /**
+     * 获取客户端回调
+     *
+     * @param echo
+     * @return 客户端回调名称
+     */
+    @Override
+    public void setEcho(String echo) {
+        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        textBodyAsJSON.setEcho(echo);
+    }
+
+    /**
+     * 设置属性
+     *
+     * @param key k
+     * @param val v
+     */
+    @Override
+    public void setAttr(String key, Object val) {
+        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        textBodyAsJSON.setHeader(key,val.toString());
+    }
+
+    /**
+     * 获取属性
+     *
+     * @param key   k
+     * @param clazz class
+     * @return v
+     */
+    @Override
+    public <T> T getAttr(String key, Class<T> clazz) {
+        return this.getTextBodyAsObj().getObject(key,clazz);
     }
 }

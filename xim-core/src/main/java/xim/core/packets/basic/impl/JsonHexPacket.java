@@ -6,7 +6,7 @@ import xim.core.util.BytesUtils;
 
 public class JsonHexPacket extends JsonBasicPacket {
 
-    public JsonHexPacket(String textBody, String hexBinBody){
+    public JsonHexPacket(JsonObjTextBody textBody, String hexBinBody){
         this.textBody = textBody;
         this.binBody = BytesUtils.hexStringToBytes(hexBinBody);
     }

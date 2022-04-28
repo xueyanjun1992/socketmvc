@@ -1,5 +1,9 @@
 package xim.core.exception;
 
+/**
+ * 处理器存在模糊方法命令异常
+ * @author xueyanjun
+ */
 public class AmbiguousProcessorMethodCommandException extends RuntimeException{
     /**
      * Constructs a new runtime exception with {@code null} as its

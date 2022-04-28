@@ -4,6 +4,7 @@ import org.tio.core.TioConfig;
 import org.tio.utils.lock.ListWithLock;
 import xim.core.ImServer;
 import xim.core.config.XIMConfig;
+import xim.core.lambda.ConsumerDoubleVal;
 import xim.core.packets.basic.IPacket;
 import java.util.List;
 
@@ -21,13 +22,15 @@ public interface IServerContext {
     void send(ListWithLock<IContext> contexts, IPacket packet);
     void send(IContext context,IPacket packet);
     void sendToUser(String user, IPacket packet);
+    void sendToUserNullable(String user, IPacket packet, ConsumerDoubleVal<String,IPacket> nullableCall);
     void sendToGroup(String group, IPacket packet);
+    void sendToGroupNullable(String group, IPacket packet, ConsumerDoubleVal<String,IPacket> nullableCall);
     void bindUser(IContext context,String user);
     void bindGroup(IContext context,String group);
     void unbindUser(IContext context,String user);
     void unbindUser(String user);
     void unbindGroup(IContext context,String group);
-    void unbindGroup(String group,String user);
+    void unbindGroup(String user,String group);
     boolean getUserIsOnline(String user);
     void close(IContext context);
 

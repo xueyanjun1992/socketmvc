@@ -4,6 +4,7 @@ import xim.core.exception.DecodeBufferLen0Exception;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.Protocol;
 import xim.core.packets.basic.impl.JsonHexPacket;
+import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.util.BytesUtils;
 import xim.core.util.JsonKit;
 import java.nio.ByteBuffer;
@@ -41,7 +42,7 @@ public class JsonTextHexContentCodec implements IPacketCodec {
             buffer.get(binBodyBytes);
             buffer.rewind();
             return new JsonHexPacket(
-                    BytesUtils.bytesToString(textBodyBytes),
+                    JsonKit.toBean(BytesUtils.bytesToString(textBodyBytes),JsonObjTextBody.class),
                     BytesUtils.bytesToString(binBodyBytes));
         }
 
@@ -51,7 +52,7 @@ public class JsonTextHexContentCodec implements IPacketCodec {
     @Override
     public ByteBuffer encode(IPacket packet) {
         byte version = packet.protocolVersion();
-        byte[] textBodyBytes = JsonKit.toJsonBytes(packet.getTextBodyAsObject());
+        byte[] textBodyBytes = JsonKit.toJsonBytes(packet.getTextBodyAsStr());
         byte[] binBodyAsBytes = Optional.ofNullable(packet.getBinBodyAsBytes()).orElse(new byte[0]);
         if (binBodyAsBytes.length > 0){
             // 将字节转换成16进制

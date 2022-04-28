@@ -1,11 +1,15 @@
 package xim.core.packets;
 
+import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.packets.basic.impl.JsonSimplePacket;
 
 public class ErrorPacket extends JsonSimplePacket {
 
     public ErrorPacket(String err) {
-        super(String.format("{\"err\":\"%s\",\"%s\":\"/@error-response\"}",err,CMD_KEY));
+        JsonObjTextBody textBody = new JsonObjTextBody();
+        textBody.setCommand("/@error-response");
+        textBody.setBody(err);
+        this.textBody = textBody;
     }
 
     public ErrorPacket(Exception e) {

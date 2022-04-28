@@ -10,5 +10,8 @@ import java.lang.annotation.*;
 @Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ImCommand {
+    /*命令码的值*/
     String value();
+    /*标记该命令码是否是根命令码，是根时路径扫描包时不与@Processor上的值参与路径拼接*/
+    boolean isRoot() default false;
 }

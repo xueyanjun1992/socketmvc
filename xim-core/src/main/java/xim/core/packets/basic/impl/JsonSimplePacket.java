@@ -11,7 +11,9 @@ public class JsonSimplePacket extends JsonBasicPacket implements Serializable {
     @Serial
     private static final long serialVersionUID = -9655453456889L;
 
-    public JsonSimplePacket(String textBody){
+    protected JsonSimplePacket(){}
+
+    public JsonSimplePacket(JsonObjTextBody textBody){
         this.textBody = textBody;
     }
 

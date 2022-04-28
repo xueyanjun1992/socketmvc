@@ -1,6 +1,6 @@
 package xim.core.packets.basic;
 
-public sealed interface IPacket extends IProtocolPacket,ICommandPacket permits JsonBasicPacket {
+public sealed interface IPacket extends IProtocolPacket,ICommandPacket,IAttrPacket permits JsonBasicPacket {
 
 
     /**
@@ -19,15 +19,15 @@ public sealed interface IPacket extends IProtocolPacket,ICommandPacket permits J
      * @return 客户端回调名称
      */
     @Override
-    default String getClientCallback(){
-        return this.getStringInTextBody(CLIENT_CALLBACK_KEY);
+    default String getEcho(){
+        return this.getStringInTextBody(ECHO_KEY);
     }
 
 
     private String getStringInTextBody(String key){
-        TextBodyObject textBodyObject = this.getTextBodyAsObject();
-        if (textBodyObject != null){
-            return textBodyObject.getString(key);
+        TextBodyObj textBodyObj = this.getTextBodyAsObj();
+        if (textBodyObj != null){
+            return textBodyObj.getString(key);
         }
         return null;
     }

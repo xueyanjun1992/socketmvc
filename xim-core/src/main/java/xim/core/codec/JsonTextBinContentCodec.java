@@ -4,6 +4,7 @@ import xim.core.exception.DecodeBufferLen0Exception;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.Protocol;
 import xim.core.packets.basic.impl.JsonBinPacket;
+import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.util.BytesUtils;
 import xim.core.util.JsonKit;
 
@@ -44,7 +45,8 @@ public class JsonTextBinContentCodec implements IPacketCodec{
             buffer.get(textBodyBytes);
             byte[] binBodyBytes = new byte[binBodyLen];
             buffer.get(binBodyBytes);
-            return new JsonBinPacket(BytesUtils.bytesToString(textBodyBytes),binBodyBytes);
+            return new JsonBinPacket(
+                    JsonKit.toBean(BytesUtils.bytesToString(textBodyBytes),JsonObjTextBody.class),binBodyBytes);
         }
 
         return null;
@@ -60,7 +62,7 @@ public class JsonTextBinContentCodec implements IPacketCodec{
     @Override
     public ByteBuffer encode(IPacket packet) {
         byte version = packet.protocolVersion();
-        byte[] textBodyBytes = JsonKit.toJsonBytes(packet.getTextBodyAsObject());
+        byte[] textBodyBytes = BytesUtils.stringToBytes(packet.getTextBodyAsStr());
         byte[] binBodyAsBytes = Optional.ofNullable(packet.getBinBodyAsBytes()).orElse(new byte[0]);
         // 4byte 文本段正文长度
         int textBodyLength = textBodyBytes.length;

@@ -10,5 +10,6 @@ import java.lang.annotation.*;
 @Target({ElementType.PARAMETER})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ImParam {
-    String value() default "ImParam@ROOT";
+    String value();
+    boolean root() default false;
 }

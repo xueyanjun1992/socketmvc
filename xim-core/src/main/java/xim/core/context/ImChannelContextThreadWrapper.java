@@ -35,8 +35,8 @@ public class ImChannelContextThreadWrapper extends ImChannelContext {
     }
 
     @Override
-    public TioConfig getConfig() {
-        return getContext().getConfig();
+    public TioConfig getIoConfig() {
+        return getContext().getIoConfig();
     }
 
     @Override
@@ -45,8 +45,8 @@ public class ImChannelContextThreadWrapper extends ImChannelContext {
     }
 
     @Override
-    public void sendToUser(String user, IPacket packet) {
-        getContext().sendToUser(user, packet);
+    public boolean sendToUser(String user, IPacket packet) {
+        return getContext().sendToUser(user, packet);
     }
 
     @Override

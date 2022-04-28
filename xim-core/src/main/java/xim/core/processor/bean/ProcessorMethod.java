@@ -4,6 +4,7 @@ import javassist.ClassPool;
 import javassist.CtClass;
 import javassist.CtMethod;
 import javassist.bytecode.*;
+import xim.core.exception.ProcessorMethodParametricAnalysisException;
 import xim.core.processor.annotation.ImBody;
 import xim.core.processor.annotation.ImResponse;
 import xim.core.processor.annotation.ImParam;
@@ -46,11 +47,13 @@ public class ProcessorMethod {
     }
 
     /**
+     *
      * 获取方法参数列表
      * @param method me
      * @return 封装好的参数列表
+     * @throws ProcessorMethodParametricAnalysisException 参数分析异常
      */
-    private static List<ProcessorMethodParam> getMethodParams(Method method){
+    private static List<ProcessorMethodParam> getMethodParams(Method method) throws ProcessorMethodParametricAnalysisException {
         Class<?> clazz = method.getDeclaringClass();
         Class<?>[] oldParameterTypes = method.getParameterTypes();
         Parameter[] parameters = method.getParameters();
@@ -78,7 +81,9 @@ public class ProcessorMethod {
                 String paramName = null;
                 if (imBodyAnnotation == null){
                     if (imParamAnnotation != null){
-                        paramName = imParamAnnotation.value();
+                        if (!imParamAnnotation.root()){
+                            paramName = imParamAnnotation.value();
+                        }
                     }else {
                         paramName = paramAttr.variableName(i + pos);
                     }
@@ -88,7 +93,7 @@ public class ProcessorMethod {
                 processorMethodParams.add(new ProcessorMethodParam(paramName,paramClazz,paramType));
             }
         }catch (Exception e){
-            e.printStackTrace();
+            throw new ProcessorMethodParametricAnalysisException("processor 参数分析阶段发生异常 ===>",e);
         }
         return processorMethodParams;
     }

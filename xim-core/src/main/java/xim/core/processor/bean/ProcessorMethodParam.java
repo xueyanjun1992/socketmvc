@@ -81,104 +81,104 @@ public class ProcessorMethodParam {
             return new ValOptimizer<>() {
                 @Override
                 public Object value(IContext context, IPacket packet) {
-                    return packet.getTextBodyAsObject().toJavaObject(paramClass);
+                    return packet.getTextBodyAsObj().toJavaObject(paramType);
                 }
             };
         }
 
         ValOptimizer<?> optimizer;
         // 基本数据类型
-        if (paramClass.isPrimitive() || paramClass.equals(String.class) || paramClass.isAssignableFrom(Number.class)) {
+        if (paramClass.isPrimitive() || paramClass.equals(String.class) || ClassUtils.classAssignableFrom(paramClass, Number.class)) {
             String shortName = paramClass.getSimpleName();
             switch (shortName) {
                 case "String" -> optimizer = new ValOptimizer<String>() {
                     @Override
                     public String value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getString(paramName);
+                        return packet.getTextBodyAsObj().getString(paramName);
                     }
                 };
                 case "int" ->  optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getIntValue(paramName);
+                        return packet.getTextBodyAsObj().getIntValue(paramName);
                     }
                 };
                 case "Integer" -> optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getInteger(paramName);
+                        return packet.getTextBodyAsObj().getInteger(paramName);
                     }
                 };
                 case "long" -> optimizer  = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getLongValue(paramName);
+                        return packet.getTextBodyAsObj().getLongValue(paramName);
                     }
                 };
                 case "Long" ->  optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getLong(paramName);
+                        return packet.getTextBodyAsObj().getLong(paramName);
                     }
                 };
                 case "BigDecimal" -> optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getBigDecimal(paramName);
+                        return packet.getTextBodyAsObj().getBigDecimal(paramName);
                     }
                 };
                 case "double" ->  optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getDoubleValue(paramName);
+                        return packet.getTextBodyAsObj().getDoubleValue(paramName);
                     }
                 };
                 case "Double" ->  optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getDouble(paramName);
+                        return packet.getTextBodyAsObj().getDouble(paramName);
                     }
                 };
                 case "float" ->  optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getFloatValue(paramName);
+                        return packet.getTextBodyAsObj().getFloatValue(paramName);
                     }
                 };
                 case "Float" ->  optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getFloat(paramName);
+                        return packet.getTextBodyAsObj().getFloat(paramName);
                     }
                 };
                 case "short" -> optimizer  = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getShortValue(paramName);
+                        return packet.getTextBodyAsObj().getShortValue(paramName);
                     }
                 };
                 case "Short" ->  optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getShort(paramName);
+                        return packet.getTextBodyAsObj().getShort(paramName);
                     }
                 };
                 case "boolean" ->  optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getBooleanValue(paramName);
+                        return packet.getTextBodyAsObj().getBooleanValue(paramName);
                     }
                 };
                 case "Boolean" ->  optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getBoolean(paramName);
+                        return packet.getTextBodyAsObj().getBoolean(paramName);
                     }
                 };
                 default ->  optimizer = new ValOptimizer<>() {
                     @Override
                     public Object value(IContext context, IPacket packet) {
-                        return packet.getTextBodyAsObject().getObject(paramName,paramClass);
+                        return packet.getTextBodyAsObj().getObject(paramName,paramClass);
                     }
                 };
             }
@@ -187,7 +187,7 @@ public class ProcessorMethodParam {
             optimizer = new ValOptimizer<>() {
                 @Override
                 public Object value(IContext context, IPacket packet) {
-                    return packet.getTextBodyAsObject().getObject(paramName,paramType);
+                    return packet.getTextBodyAsObj().getObject(paramName,paramType);
                 }
             };
         }

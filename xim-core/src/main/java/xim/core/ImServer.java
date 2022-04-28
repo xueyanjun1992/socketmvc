@@ -9,15 +9,13 @@ import xim.core.config.XIMConfig;
 import xim.core.context.IServerContext;
 import xim.core.context.ImServerContext;
 import xim.core.filter.IFilter;
+import xim.core.packets.ImPacketStaticFactory;
 import xim.core.tcp.TcpServer;
 import xim.core.tcp.TcpMsgHandler;
 import xim.core.ws.WsMsgHandler;
 import xim.core.ws.WsServer;
 import java.lang.reflect.InvocationTargetException;
-import java.util.Collection;
-import java.util.LinkedHashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 /**
  * im服务启动类
@@ -90,44 +88,54 @@ public class ImServer {
             throw new RuntimeException(e);
         }
 
-        XIM.serverContext = this.serverContext = new ImServerContext(this,Optional.ofNullable(this.tcpConfig).orElse(this.wsConfig),ximConfig);
 
+        ImServerContext _serverContext = new ImServerContext(this,null,ximConfig);
         if (ximConfig.getEnableWs()){
             // 配置 websocket server
+            WsMsgHandler wsMsgHandler = new WsMsgHandler(_serverContext);
             WsServerConfig wsServerConfig = new WsServerConfig(ximConfig.getWsPort());
             wsServerConfig.setBindIp(ximConfig.getWsIP());
-            WsServerStarter wsServer = new WsServer(wsServerConfig,new WsMsgHandler(this.serverContext));
+            WsServerStarter wsServer = new WsServer(wsServerConfig,wsMsgHandler);
             wsConfig = wsServer.getTioServerConfig();
             wsConfig.setName("xim-ws-server");
-
+            wsConfig.setHeartbeatTimeout(600000); // 十分钟没有收发报文则移除连接
             // 设置ssl
             if (ximConfig.getWsSsl() != null){
                 XIMConfig.SSL wsSsl = ximConfig.getWsSsl();
                 wsConfig.useSsl(wsSsl.getKeyStoreFile(), wsSsl.getTrustStoreFile(), wsSsl.getPassword());
             }
             this.wsServer =  wsServer.getTioServer();
-            wsServer.start();
         }
 
         if (ximConfig.getEnableTcp()){
             // 配置 tcp server
-            tcpConfig = new TioServerConfig("xim-tcp-server", new TcpMsgHandler(this.serverContext), null);
+            tcpConfig = new TioServerConfig("xim-tcp-server", new TcpMsgHandler(_serverContext), null);
+            // 十分钟没有收发报文则移除连接
+            tcpConfig.setHeartbeatTimeout(600000);
             // 设置ssl
             if (ximConfig.getTcpSsl() != null){
                 XIMConfig.SSL tcpSsl = ximConfig.getTcpSsl();
                 tcpConfig.useSsl(tcpSsl.getKeyStoreFile(), tcpSsl.getTrustStoreFile(), tcpSsl.getPassword());
             }
-            TioServer tcpServer = new TcpServer(tcpConfig);
-            this.tcpServer = tcpServer;
-            tcpServer.start(ximConfig.getTcpIP(), ximConfig.getTcpPort());
+            this.tcpServer = new TcpServer(tcpConfig);
         }
 
         if (tcpConfig != null && wsConfig != null){
             tcpConfig.share(wsConfig);
         }
 
+        if (this.wsServer != null){
+            _serverContext.setIoConfig(wsConfig);
+            this.wsServer.start(ximConfig.getWsIP(), ximConfig.getWsPort());
+        }
+        if (this.tcpServer != null){
+            if (_serverContext.getIoConfig() == null){
+                _serverContext.setIoConfig(tcpConfig);
+            }
+            this.tcpServer.start(ximConfig.getTcpIP(), ximConfig.getTcpPort());
+        }
 
-
+        XIM.serverContext = this.serverContext = _serverContext;
 
     }
 

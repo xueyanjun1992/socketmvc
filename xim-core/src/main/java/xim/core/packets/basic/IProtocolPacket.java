@@ -31,7 +31,7 @@ public interface IProtocolPacket {
      * 将正文内容解析成json对象返回
      * @return jsonObj
      */
-    TextBodyObject getTextBodyAsObject();
+    TextBodyObj getTextBodyAsObj();
 
     /**
      * 获取二进制段正文内容

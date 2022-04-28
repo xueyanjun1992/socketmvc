@@ -25,14 +25,14 @@ public class ProcessorMethodHandler {
         // 扫描获取包下的所有被@ImProcessor注解标注的类
         List<Class<?>> classes = scanProcessorClass(packages);
         for (Class<?> cls : classes) {
-            // 创建proccess(用户可重写生成适合运行环境的proceess)
+            // 创建process(用户可重写生成适合运行环境的process)
             Processor<?> processor = createProcessor(cls);
             if (processor == null){
                 throw new ProcessorMustNonNullException();
             }
             Method[] methods = cls.getMethods();
             for (Method method : methods) {
-                // 创建proccessMethod(用户可重写生成适合运行环境的proceessMethod)
+                // 创建processMethod(用户可重写生成适合运行环境的processMethod)
                 ProcessorMethod processorMethod = createProcessorMethod(processor, method);
                 if (processorMethod != null) {
                     storeProcessorMethod(processorMethod);
@@ -86,13 +86,20 @@ public class ProcessorMethodHandler {
     protected ProcessorMethod createProcessorMethod(Processor<?> processor, Method method) throws Exception {
         ImCommand commandAnnotation = method.getAnnotation(ImCommand.class);
         if (commandAnnotation != null) {
+
             String methodCmd = commandAnnotation.value();
-            String rootCmd = Optional.ofNullable(processor.getCommand()).orElse("/");
-            if (!rootCmd.startsWith("/@")){
-                methodCmd = Path.of("/",rootCmd, methodCmd).toString();
+            boolean methodCmdIsRoot = commandAnnotation.isRoot();
+            if (!methodCmdIsRoot){
+                String rootCmd = Optional.ofNullable(processor.getCommand()).orElse("/");
+                if (!rootCmd.startsWith("/@")){
+                    methodCmd = Path.of("/",rootCmd, methodCmd).toString();
+                }else {
+                    methodCmd = rootCmd + methodCmd;
+                }
             }else {
-                methodCmd = rootCmd + methodCmd;
+                methodCmd = Path.of("/", methodCmd).toString();
             }
+
             return new ProcessorMethod(methodCmd, processor, method);
         }
         return null;
@@ -109,7 +116,7 @@ public class ProcessorMethodHandler {
             // 非内置处理器
             ProcessorMethod pre = PROCESSOR_METHOD_MAP.put(cmd, method);
             if (pre != null) {
-                throw new AmbiguousProcessorMethodCommandException(String.format("存在模糊的命令码=> [cmd: %s,method: %s]",cmd,method.getName()));
+                throw new AmbiguousProcessorMethodCommandException(String.format("存在模糊的命令码=> [cmd: %s , method1: %s , method2: %s]",cmd,pre.getName(),method.getName()));
             }
         } else {
             // 以 /@ 开头的命令码为框架内置的处理器，可以进行覆盖

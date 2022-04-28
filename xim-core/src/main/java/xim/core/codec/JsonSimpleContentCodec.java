@@ -3,7 +3,8 @@ package xim.core.codec;
 import xim.core.exception.DecodeBufferLen0Exception;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.Protocol;
-import xim.core.packets.basic.TextBodyObject;
+import xim.core.packets.basic.TextBodyObj;
+import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.packets.basic.impl.JsonSimplePacket;
 import xim.core.util.BytesUtils;
 import xim.core.util.JsonKit;
@@ -46,7 +47,8 @@ public class JsonSimpleContentCodec implements IPacketCodec{
             byte[] bodyBytes = new byte[bodyLen];
             buffer.get(bodyBytes);
 
-            return new JsonSimplePacket(BytesUtils.bytesToString(bodyBytes));
+            String textBody = BytesUtils.bytesToString(bodyBytes);
+            return new JsonSimplePacket(JsonKit.toBean(textBody,JsonObjTextBody.class));
         }
 
     }
@@ -60,8 +62,7 @@ public class JsonSimpleContentCodec implements IPacketCodec{
     @Override
     public ByteBuffer encode(IPacket packet) {
         byte version = packet.protocolVersion();
-        TextBodyObject textBodyAsJSON = packet.getTextBodyAsObject();
-        byte[] bodyBytes = JsonKit.toJsonBytes(textBodyAsJSON);
+        byte[] bodyBytes = BytesUtils.stringToBytes(packet.getTextBodyAsStr());
         int bodyLength = bodyBytes.length;
 
         // 总长度 = 1byte协议版本号 + 4byte正文长度 + n byte 正文内容

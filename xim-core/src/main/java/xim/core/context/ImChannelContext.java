@@ -25,6 +25,10 @@ public class ImChannelContext implements IContext {
         this.type = type;
     }
 
+    /**
+     * 获取im服务上下文
+     * @return context
+     */
     @Override
     public IServerContext getServerContext() {
         return serverContext;
@@ -34,6 +38,11 @@ public class ImChannelContext implements IContext {
         this.serverContext = serverContext;
     }
 
+    /**
+     * 当前数据包
+     * 当接受到客户端的数据包之后，该函数返回的就是当前接受到的数据包
+     * @return packet
+     */
     public IPacket getPacket() {
         return packet;
     }
@@ -42,10 +51,22 @@ public class ImChannelContext implements IContext {
         this.packet = packet;
     }
 
+    /**
+     * 获取附加值
+     * @param key k
+     * @return v
+     */
     public Object getAttr(String key){
        return target.get(key);
     }
 
+
+    /**
+     * 设置附加值
+     * @param key k
+     * @param val v
+     * @return v
+     */
     public Object setAttr(String key,Object val){
          target.set(key,val);
          return val;
@@ -55,20 +76,24 @@ public class ImChannelContext implements IContext {
         return type;
     }
 
-    public TioConfig getConfig() {
+    public TioConfig getIoConfig() {
         return target.getTioConfig();
     }
 
+    /**
+     * 发送数据包到当前context
+     * @param packet 数据包
+     */
     public void send(IPacket packet){
         Tio.send(target,wrapPacket(packet));
     }
 
-    public void sendToUser(String user,IPacket packet){
-        Tio.sendToUser(getConfig(),user,wrapPacket(packet));
+    public boolean sendToUser(String user,IPacket packet){
+       return Tio.sendToUser(getIoConfig(),user,wrapPacket(packet));
     }
 
     public void sendToGroup(String group,IPacket packet){
-        Tio.sendToGroup(getConfig(),group,wrapPacket(packet));
+        Tio.sendToGroup(getIoConfig(),group,wrapPacket(packet));
     }
 
     public void bindUser(String user){
@@ -80,16 +105,15 @@ public class ImChannelContext implements IContext {
     }
 
     public void unbindUser(String user){
-        Tio.unbindUser(getConfig(),user);
+        Tio.unbindUser(getIoConfig(),user);
     }
 
     public void unbindGroup(String group){
         Tio.unbindGroup(group,target);
     }
 
-    @Override
     public boolean getUserIsOnline(String user) {
-        SetWithLock<ChannelContext> us = Tio.getByUserid(getConfig(), user);
+        SetWithLock<ChannelContext> us = Tio.getByUserid(getIoConfig(), user);
         return us != null && us.size() > 0;
     }
 
@@ -102,7 +126,7 @@ public class ImChannelContext implements IContext {
      */
     @Override
     public void setContextToBlacklist() {
-        Tio.IpBlacklist.add(getConfig(),getClientIp());
+        Tio.IpBlacklist.add(getIoConfig(),getClientIp());
     }
 
     /**
@@ -110,7 +134,7 @@ public class ImChannelContext implements IContext {
      */
     @Override
     public void delContextFromBlacklist() {
-        Tio.IpBlacklist.remove(getConfig(),getClientIp());
+        Tio.IpBlacklist.remove(getIoConfig(),getClientIp());
     }
 
     /**
@@ -120,7 +144,7 @@ public class ImChannelContext implements IContext {
      */
     @Override
     public boolean isContextInBlacklist() {
-        return Tio.IpBlacklist.isInBlacklist(getConfig(),getClientIp());
+        return Tio.IpBlacklist.isInBlacklist(getIoConfig(),getClientIp());
     }
 
     @Override

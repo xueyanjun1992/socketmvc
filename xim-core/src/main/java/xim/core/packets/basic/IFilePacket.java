@@ -2,6 +2,8 @@ package xim.core.packets.basic;
 
 import xim.core.packets.biz.ImFile;
 
+import java.util.Map;
+
 public interface IFilePacket {
 
     String FILENAME_KEY = "@file";
@@ -16,7 +18,7 @@ public interface IFilePacket {
      * @return 文件名
      */
     default String getFilename(){
-        return this.getTextBody().getString(FILENAME_KEY);
+        return this.getFileBinaryDesc().get(FILENAME_KEY).toString();
     }
 
     /**
@@ -24,26 +26,26 @@ public interface IFilePacket {
      * @return 文件数
      */
     default int getPartTotalNumber(){
-        return this.getIntInTextBody(FILE_PART_TOTAL_NUM_KEY);
+        return this.getIntInFileBinaryDesc(FILE_PART_TOTAL_NUM_KEY);
     }
 
     default int getPartNumber(){
-        return this.getIntInTextBody(FILE_PART_NUM_KEY);
+        return this.getIntInFileBinaryDesc(FILE_PART_NUM_KEY);
     }
 
     default int getPartStartIndex(){
-        return this.getIntInTextBody(FILE_PART_START_INDEX_KEY);
+        return this.getIntInFileBinaryDesc(FILE_PART_START_INDEX_KEY);
     }
 
     default int getPartEndIndex(){
-        return this.getIntInTextBody(FILE_PART_END_INDEX_KEY);
+        return this.getIntInFileBinaryDesc(FILE_PART_END_INDEX_KEY);
     }
     /**
      * 获取文件
      * @return 文件
      */
     default ImFile getFile(){
-        ImFile file = new ImFile(getBinBody(),getFilename());
+        ImFile file = new ImFile(getFileBinary(),getFilename());
         int partTotalNumber = getPartTotalNumber();
         if (partTotalNumber > 1){
             file.setPart(true);
@@ -56,16 +58,19 @@ public interface IFilePacket {
     }
 
 
-    private int getIntInTextBody(String key){
-        TextBodyObject textBodyAsJSON = getTextBody();
-        if (textBodyAsJSON != null){
-            return textBodyAsJSON.getIntValue(key);
+    private int getIntInFileBinaryDesc(String key){
+        Map<String,Object> fileBinaryDesc = getFileBinaryDesc();
+        if (fileBinaryDesc != null){
+            Object val = fileBinaryDesc.get(key);
+            if (val != null){
+                return Integer.parseInt(val.toString());
+            }
         }
         return 0;
     }
 
-    TextBodyObject getTextBody();
+    Map<String,Object> getFileBinaryDesc();
 
-    byte[] getBinBody();
+    byte[] getFileBinary();
 
 }

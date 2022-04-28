@@ -6,8 +6,9 @@ import xim.core.context.IContext;
 import xim.core.packets.basic.IFilePacket;
 import xim.core.packets.basic.IMultiFilePacket;
 import xim.core.packets.basic.IPacket;
-import xim.core.packets.basic.TextBodyObject;
+import xim.core.packets.basic.TextBodyObj;
 import xim.core.packets.basic.impl.JsonBinPacket;
+import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.packets.basic.impl.JsonSimplePacket;
 import xim.core.packets.biz.ImFile;
 import xim.core.packets.biz.ImMultiFile;
@@ -20,6 +21,8 @@ import xim.core.util.StringUtils;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Type;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -79,8 +82,8 @@ public class CommandDispatcherFilter extends AbstractFilter {
      * @param packet 数据包
      * @return 文本内容json
      */
-    protected TextBodyObject obtainTextBodyJSON(IPacket packet) {
-        return packet.getTextBodyAsObject();
+    protected TextBodyObj obtainTextBodyJSON(IPacket packet) {
+        return packet.getTextBodyAsObj();
     }
 
     /**
@@ -152,7 +155,7 @@ public class CommandDispatcherFilter extends AbstractFilter {
     @Deprecated
     public Object requestParam(IContext context, IPacket packet,ProcessorMethodParam param){
 
-        TextBodyObject textBodyAsJSON = obtainTextBodyJSON(packet);
+        TextBodyObj textBodyAsJSON = obtainTextBodyJSON(packet);
         String paramName = param.getName();
         Type paramType = param.getType();
         Class<?> paramClass = param.getClazz();
@@ -210,33 +213,41 @@ public class CommandDispatcherFilter extends AbstractFilter {
     @Deprecated
     public IPacket responseData(IContext context, IPacket packet,ProcessorMethod processorMethod,Object result) throws IOException {
         ProcessorMethodReturn methodReturn = processorMethod.getReturn();
-        String clientCallback = packet.getClientCallback();
+        String clientCallback = packet.getEcho();
             IPacket imPacket = null;
             if (result instanceof IPacket) {
                 imPacket = (IPacket) result;
             } else if (result instanceof ImFile imFile) {
-                imPacket = new JsonBinPacket("{\"@iscb\":true,\"@cbn\":\"%s\"}".formatted(clientCallback), imFile);
+                JsonObjTextBody textBody = new JsonObjTextBody();
+                textBody.setEcho(clientCallback);
+                imPacket = new JsonBinPacket(textBody, imFile);
             } else if (result instanceof File file) {
                 ImFile imFile = new ImFile(file);
-                imPacket = new JsonBinPacket("{\"@iscb\":true,\"@cbn\":\"%s\"}".formatted(clientCallback), imFile);
+                JsonObjTextBody textBody = new JsonObjTextBody();
+                textBody.setEcho(clientCallback);
+                imPacket = new JsonBinPacket(textBody , imFile);
             } else if (result instanceof ImMultiFile files){
-                imPacket = new JsonBinPacket("{\"@iscb\":true,\"@cbn\":\"%s\"}".formatted(clientCallback), files);
+                JsonObjTextBody textBody = new JsonObjTextBody();
+                textBody.setEcho(clientCallback);
+                imPacket = new JsonBinPacket(textBody, files);
             } else {
                 String returnName =  Optional.ofNullable(methodReturn.getReturnName()).orElse("ximParam");
+                JsonObjTextBody textBody = new JsonObjTextBody();
+                textBody.setEcho(clientCallback);
                 if (result instanceof String || result instanceof Number) {
-                    result = "{\"%s\":\"%s\",\"@iscb\":true,\"@cbn\":\"%s\"}"
-                            .formatted(returnName,result, clientCallback);
+                    HashMap<Object, Object> ret = new HashMap<>();
+                    ret.put(returnName,result);
+                    textBody.setBody(ret);
                 } else {
                     if (StringUtils.isEmpty(methodReturn.getReturnName())){
-                        result = JsonKit.toJSONString(result);
-                        result = ((String) result).substring(0, ((String) result).length() - 1)
-                                + ",\"@iscb\":true,\"@cbn\":\"" + clientCallback + "\"}";
+                        textBody.setBody(result);
                     }else {
-                        result = "{\"@iscb\":true,\"@cbn\":\"%s\",\"%s\":\"%s\"}"
-                                .formatted(clientCallback,returnName,JsonKit.toJSONString(result));
+                        HashMap<Object, Object> ret = new HashMap<>();
+                        ret.put(returnName,result);
+                        textBody.setBody(ret);
                     }
                 }
-                imPacket = new JsonSimplePacket((String) result);
+                imPacket = new JsonSimplePacket(textBody);
             }
         return imPacket;
     }

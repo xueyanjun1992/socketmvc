@@ -9,6 +9,7 @@ import org.tio.utils.lock.SetWithLock;
 import org.tio.utils.lock.WriteLockHandler;
 import xim.core.ImServer;
 import xim.core.config.XIMConfig;
+import xim.core.lambda.ConsumerDoubleVal;
 import xim.core.packets.basic.IPacket;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,7 @@ public class ImServerContext implements IServerContext {
 
     private final ImServer server;
 
-    private final TioConfig ioConfig;
+    private TioConfig ioConfig;
 
     private final XIMConfig imConfig;
 
@@ -30,6 +31,10 @@ public class ImServerContext implements IServerContext {
         this.server = server;
         this.ioConfig = config;
         this.imConfig = imConfig;
+    }
+
+    public void setIoConfig(TioConfig ioConfig){
+        this.ioConfig = ioConfig;
     }
 
     public Object getAttr(String key) {
@@ -64,12 +69,18 @@ public class ImServerContext implements IServerContext {
     }
 
     protected IContext getImContext(ChannelContext context){
+        if (context == null){
+            return null;
+        }
         ImChannelContext imContext = new ImChannelContext(context, getType(context));
         imContext.setServerContext(this);
         return imContext;
     }
 
     protected List<IContext> getImContext(SetWithLock<ChannelContext> contexts){
+        if (contexts == null || contexts.size() == 0){
+            return null;
+        }
         List<IContext> imContext = new ArrayList<>(contexts.size());
         contexts.handle((ReadLockHandler<Set<ChannelContext>>) channelContexts -> {
             for (ChannelContext channelContext : channelContexts) {
@@ -86,7 +97,11 @@ public class ImServerContext implements IServerContext {
     }
 
     public ListWithLock<IContext> getByUserWithLock(String user){
-       return new ListWithLock<>(getByUser(user));
+        List<IContext> userContexts = getByUser(user);
+        if (userContexts == null){
+            return null;
+        }
+       return new ListWithLock<>(userContexts);
     }
 
     public List<IContext> getByGroup(String group){
@@ -95,7 +110,11 @@ public class ImServerContext implements IServerContext {
     }
 
     public ListWithLock<IContext> getByGroupWithLock(String group){
-        return new ListWithLock<>(getByGroup(group));
+        List<IContext> userContexts = getByGroup(group);
+        if (userContexts == null){
+            return null;
+        }
+        return new ListWithLock<>(userContexts);
     }
 
     public void send(ListWithLock<IContext> contexts,IPacket packet) {
@@ -111,11 +130,37 @@ public class ImServerContext implements IServerContext {
     }
 
     public void sendToUser(String user, IPacket packet) {
-        send(getByUserWithLock(user),packet);
+        sendToUserNullable(user,packet,(u,p)->{
+            throw new RuntimeException(String.format("未找到user[ %s ] , 不能发送数据包",u));
+        });
+    }
+
+    public void sendToUserNullable(String user, IPacket packet, ConsumerDoubleVal<String,IPacket> nullableCall){
+        ListWithLock<IContext> userWithLock = getByUserWithLock(user);
+        if (userWithLock == null || userWithLock.size() == 0){
+            if (nullableCall != null){
+                nullableCall.accept(user,packet);
+            }
+            return;
+        }
+        send(userWithLock,packet);
     }
 
     public void sendToGroup(String group, IPacket packet) {
-        send(getByGroupWithLock(group),packet);
+        sendToGroupNullable(group,packet,(g,p)->{
+            throw new RuntimeException(String.format("未找到group[ %s ] , 不能发送数据包",g));
+        });
+    }
+
+    public void sendToGroupNullable(String group, IPacket packet, ConsumerDoubleVal<String,IPacket> nullableCall){
+        ListWithLock<IContext> groupWithLock = getByGroupWithLock(group);
+        if (groupWithLock == null || groupWithLock.size() == 0){
+            if (nullableCall != null){
+                nullableCall.accept(group,packet);
+            }
+            return;
+        }
+        send(groupWithLock,packet);
     }
 
     public void bindUser(IContext context,String user) {
@@ -132,6 +177,9 @@ public class ImServerContext implements IServerContext {
 
     public void unbindUser(String user) {
         ListWithLock<IContext> userWithLock = getByUserWithLock(user);
+        if (userWithLock == null || userWithLock.size() ==0){
+            return;
+        }
         userWithLock.handle((WriteLockHandler<List<IContext>>) iContexts -> {
             for (IContext iContext : iContexts) {
                 unbindUser(iContext,user);
@@ -143,8 +191,11 @@ public class ImServerContext implements IServerContext {
         context.unbindGroup(group);
     }
 
-    public void unbindGroup(String group,String user) {
-        ListWithLock<IContext> userWithLock = getByGroupWithLock(user);
+    public void unbindGroup(String user,String group) {
+        ListWithLock<IContext> userWithLock = getByUserWithLock(user);
+        if (userWithLock == null || userWithLock.size() ==0){
+            return;
+        }
         userWithLock.handle((ReadLockHandler<List<IContext>>) iContexts -> {
             for (IContext iContext : iContexts) {
                 unbindGroup(iContext,group);
@@ -154,7 +205,8 @@ public class ImServerContext implements IServerContext {
 
 
     public boolean getUserIsOnline(String user) {
-        return !getByUser(user).isEmpty();
+        List<IContext> users = getByUser(user);
+        return user!=null && !users.isEmpty();
     }
 
 

@@ -1,10 +1,15 @@
 package xim.core.packets;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import org.tio.core.ChannelContext;
 import org.tio.http.common.HttpRequest;
 import org.tio.http.common.HttpResponse;
+import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.packets.basic.impl.JsonSimplePacket;
 import xim.core.util.JsonKit;
+
+import java.util.HashMap;
 import java.util.Map;
 
 public class WsHandshakePacket extends JsonSimplePacket {
@@ -14,9 +19,10 @@ public class WsHandshakePacket extends JsonSimplePacket {
     private final HttpRequest httpRequest;
 
     public WsHandshakePacket(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) {
-        super(JsonKit.toJSONString(httpRequest.getHeaders()));
+        super(new JsonObjTextBody());
+        this.textBody.setBody(httpRequest.getHeaders());
         this.httpRequest = httpRequest;
-        handshakeFlag = 0;
+        this.setHandshakeFlag((byte)0);
     }
 
     public Byte getHandshakeFlag() {
@@ -57,7 +63,7 @@ public class WsHandshakePacket extends JsonSimplePacket {
     }
 
     @Override
-    public String getClientCallback() {
+    public String getEcho() {
         return "";
     }
 }
