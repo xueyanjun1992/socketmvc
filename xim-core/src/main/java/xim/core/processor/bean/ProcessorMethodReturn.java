@@ -3,17 +3,17 @@ package xim.core.processor.bean;
 import com.alibaba.fastjson.JSONObject;
 import xim.core.context.IContext;
 import xim.core.packets.basic.IPacket;
-import xim.core.packets.basic.impl.JsonBinPacket;
 import xim.core.packets.basic.impl.JsonObjTextBody;
 import xim.core.packets.basic.impl.JsonSimplePacket;
 import xim.core.packets.biz.ImFile;
 import xim.core.packets.biz.ImMultiFile;
+import xim.core.processor.bean.optimizer.ret.*;
 import xim.core.util.ClassUtils;
-import xim.core.util.JsonKit;
 import xim.core.util.StringUtils;
 import java.io.File;
-import java.io.IOException;
+import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.util.Collection;
 
 public class ProcessorMethodReturn {
 
@@ -43,124 +43,57 @@ public class ProcessorMethodReturn {
 
         ValOptimizer optimizer;
         if (ClassUtils.classAssignableFrom(returnClass, IPacket.class)) {
-            optimizer = new ValOptimizer() {
-                @Override
-                public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                    IPacket returnPacket = (IPacket) returnVal;
-                    returnPacket.setEcho(packet.getEcho());
-                    return returnPacket;
-                }
-            };
+            optimizer = new DefaultReturnPacketValOptimizer();
         } else if (returnClass.equals(ImFile.class) ) {
-            optimizer = new ValOptimizer() {
-                @Override
-                public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                    String callback = packet.getEcho();
-                    JsonObjTextBody textBody = new JsonObjTextBody();
-                    textBody.setEcho(callback);
-                    try {
-                        return new JsonBinPacket(textBody, (ImFile)returnVal);
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                    return null;
-                }
-            };
+            optimizer = new DefaultReturnImFileValOptimizer();
         } else if (returnClass.equals(File.class)) {
-            optimizer = new ValOptimizer() {
-                @Override
-                public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                    String callback = packet.getEcho();
-                    JsonObjTextBody textBody = new JsonObjTextBody();
-                    textBody.setEcho(callback);
-                    try {
-                        ImFile imFile = new ImFile((File) returnVal);
-                        return new JsonBinPacket(textBody , imFile);
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-            };
+            optimizer = new DefaultReturnFileValOptimizer();
         } else if (returnClass.equals(ImMultiFile.class)) {
-            optimizer = new ValOptimizer() {
-                @Override
-                public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                    String callback = packet.getEcho();
-                    JsonObjTextBody textBody = new JsonObjTextBody();
-                    textBody.setEcho(callback);
-                    try {
-                        return new JsonBinPacket(textBody, (ImMultiFile)returnVal);
-                    } catch (IOException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-            };
+            optimizer = new DefaultReturnImMultiFileValOptimizer();
         } else {
 
-            if (returnClass.equals(String.class)
-                    || ClassUtils.classAssignableFrom(returnClass, Number.class)
-                    || returnClass.isPrimitive()) {
-
-                if (StringUtils.isEmpty(returnName)){
-                    optimizer = new ValOptimizer() {
-                        @Override
-                        public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                            String callback = packet.getEcho();
-                            JsonObjTextBody textBody = new JsonObjTextBody();
-                            textBody.setEcho(callback);
-                            textBody.setBody(returnVal);
-                            return new JsonSimplePacket(textBody);
-                        }
-                    };
-                }else {
-                    optimizer = new ValOptimizer() {
-                        @Override
-                        public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                            String callback = packet.getEcho();
-                            JsonObjTextBody textBody = new JsonObjTextBody();
-                            textBody.setEcho(callback);
-
-                            JSONObject body = new JSONObject();
-                            body.put(returnName,returnVal);
-                            textBody.setBody(body);
-                            return new JsonSimplePacket(textBody);
-                        }
-                    };
+            if (returnClass.isArray()){
+                Class<?> componentType = returnClass.getComponentType();
+                if (componentType.equals(ImFile.class)){
+                    optimizer = new DefaultReturnImFileArrayValOptimizer();
+                    return optimizer;
                 }
-
-            } else {
-
-
-                if (StringUtils.isEmpty(returnName)) {
-                    optimizer = new ValOptimizer() {
-                        @Override
-                        public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                            String callback = packet.getEcho();
-                            JsonObjTextBody textBody = new JsonObjTextBody();
-                            textBody.setEcho(callback);
-                            textBody.setBody(returnVal);
-                            return new JsonSimplePacket(textBody);
-                        }
-                    };
-
-
-                } else {
-                    optimizer = new ValOptimizer() {
-                        @Override
-                        public IPacket value(IContext context, IPacket packet, Object returnVal) {
-                            String callback = packet.getEcho();
-                            JsonObjTextBody textBody = new JsonObjTextBody();
-                            textBody.setEcho(callback);
-
-                            JSONObject body = new JSONObject();
-                            body.put(returnName,returnVal);
-                            textBody.setBody(body);
-                            return new JsonSimplePacket(textBody);
-                        }
-                    };
-
+                if (componentType.equals(File.class)){
+                    optimizer = new DefaultReturnFileArrayValOptimizer();
+                    return optimizer;
+                }
+                if (ClassUtils.classAssignableFrom(componentType, IPacket.class)){
+                    optimizer = new NotSupportReturnTypeValOptimizer(returnClass);
+                    return optimizer;
                 }
             }
+
+            if (ClassUtils.classAssignableFrom(returnClass, Collection.class)){
+                ParameterizedType pType =  ((ParameterizedType)returnType);
+                Class<?> actualTypeArgument = (Class<?>) pType.getActualTypeArguments()[0];
+                if (actualTypeArgument.equals(ImFile.class)){
+                    optimizer = new DefaultReturnImFileCollectionValOptimizer();
+                    return optimizer;
+                }
+                if (actualTypeArgument.equals(File.class)){
+                    optimizer = new DefaultReturnFileCollectionValOptimizer();
+                    return optimizer;
+                }
+                if (ClassUtils.classAssignableFrom(actualTypeArgument, IPacket.class)){
+                    optimizer = new NotSupportReturnTypeValOptimizer(returnType);
+                    return optimizer;
+                }
+            }
+
+            if (StringUtils.isEmpty(returnName)) {
+                optimizer = new DefaultReturnSerializableObjectValOptimizer();
+            } else {
+                optimizer = new DefaultReturnSerializableObjectValResponseOptimizer(returnName);
+            }
+//            if (returnClass.equals(String.class)
+//                    || ClassUtils.classAssignableFrom(returnClass, Number.class)
+//                    || returnClass.isPrimitive()) {
+//            }
 
         }
         return optimizer;

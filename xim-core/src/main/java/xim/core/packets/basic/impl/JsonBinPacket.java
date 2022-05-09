@@ -34,10 +34,7 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
 
     public JsonBinPacket(JsonObjTextBody textBody, ImMultiFile files) throws IOException {
         this.textBody = textBody;
-        int totalLen = 0;
-        for (ImFile imFile : files) {
-            totalLen = totalLen+imFile.getSize();
-        }
+        int totalLen = files.getTotalSizeOfFiles(null);
         ByteBuffer buffer = ByteBuffer.allocate(totalLen);
         JSONArray filenames = new JSONArray();
         JSONArray fileLengths = new JSONArray();

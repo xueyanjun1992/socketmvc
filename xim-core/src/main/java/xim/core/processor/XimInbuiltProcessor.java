@@ -10,6 +10,9 @@ import xim.core.processor.annotation.ImCommand;
 import xim.core.processor.annotation.ImProcessor;
 import xim.core.util.JsonKit;
 
+import java.io.File;
+import java.util.List;
+
 @ImProcessor("/@")
 public class XimInbuiltProcessor {
 
@@ -43,4 +46,5 @@ public class XimInbuiltProcessor {
             context.send(wsPacket);
         }
     }
+
 }

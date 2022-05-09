@@ -158,6 +158,9 @@ public class ImChannelContext implements IContext {
     }
 
     private IOPacket wrapPacket(IPacket packet){
+        if (packet == null){
+            return null;
+        }
         if (StringUtils.isEmpty(packet.getCommand())){
             IPacket thisPacket = this.getPacket();
             if (thisPacket != null){
