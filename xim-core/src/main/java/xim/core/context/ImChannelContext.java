@@ -72,6 +72,13 @@ public class ImChannelContext implements IContext {
          return val;
     }
 
+    @Override
+    public Object removeAttr(String key) {
+        Object attr = getAttr(key);
+        target.remove(key);
+        return attr;
+    }
+
     public String getType() {
         return type;
     }
@@ -155,6 +162,10 @@ public class ImChannelContext implements IContext {
     @Override
     public int getClientPort() {
         return target.getClientNode().getPort();
+    }
+
+    public ChannelContext getTarget() {
+        return target;
     }
 
     private IOPacket wrapPacket(IPacket packet){

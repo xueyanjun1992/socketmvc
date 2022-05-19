@@ -33,6 +33,13 @@ public interface IContext {
      */
     Object setAttr(String key,Object val);
 
+    /**
+     * 删除附加值
+     * @param key k
+     * @return 被删除的值
+     */
+    Object removeAttr(String key);
+
     String getType();
 
     TioConfig getIoConfig() ;

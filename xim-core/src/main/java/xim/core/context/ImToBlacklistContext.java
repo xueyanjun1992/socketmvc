@@ -65,6 +65,12 @@ public class ImToBlacklistContext extends ImChannelContext{
     }
 
     @Override
+    public Object removeAttr(String key) {
+        throwBlacklistEx();
+        return null;
+    }
+
+    @Override
     public String getType() {
         throwBlacklistEx();
         return null;

@@ -1,5 +1,6 @@
 package xim.core.context;
 
+import org.tio.core.ChannelContext;
 import org.tio.core.TioConfig;
 import xim.core.packets.basic.IPacket;
 
@@ -27,6 +28,11 @@ public class ImChannelContextThreadWrapper extends ImChannelContext {
     @Override
     public Object setAttr(String key, Object val) {
         return getContext().setAttr(key, val);
+    }
+
+    @Override
+    public Object removeAttr(String key) {
+        return getContext().removeAttr(key);
     }
 
     @Override
@@ -128,5 +134,10 @@ public class ImChannelContextThreadWrapper extends ImChannelContext {
     @Override
     public int getClientPort() {
         return getContext().getClientPort();
+    }
+
+    @Override
+    public ChannelContext getTarget() {
+        return getContext().getTarget();
     }
 }
