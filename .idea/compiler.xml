@@ -8,6 +8,7 @@
         <outputRelativeToContentRoot value="true" />
         <module name="xim-core" />
         <module name="xim-client" />
+        <module name="xim-spring-support" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel target="17" />

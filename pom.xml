@@ -11,6 +11,7 @@
     <modules>
         <module>xim-core</module>
         <module>xim-client</module>
+        <module>xim-spring-support</module>
     </modules>
 
     <properties>

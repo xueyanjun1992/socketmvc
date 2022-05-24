@@ -11,8 +11,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class DefaultXimConfig implements XIMConfig{
-    ProcessorMethodHandler methodHolder;
-    ProtocolCodecHandler codecHolder;
+    ProcessorMethodHandler methodHandler;
+    ProtocolCodecHandler codecHandler;
     FilterHandler filterHandler;
 
     /**
@@ -128,18 +128,18 @@ public class DefaultXimConfig implements XIMConfig{
 
     @Override
     public ProcessorMethodHandler getProcessorMethodHandler() {
-        if (methodHolder == null){
-            methodHolder = new ProcessorMethodHandler();
+        if (methodHandler == null){
+            methodHandler = new ProcessorMethodHandler();
         }
-        return methodHolder;
+        return methodHandler;
     }
 
     @Override
     public ProtocolCodecHandler getProtocolCodecHandler() {
-        if (codecHolder == null){
-            codecHolder =  new ProtocolCodecHandler();
+        if (codecHandler == null){
+            codecHandler =  new ProtocolCodecHandler();
         }
-        return codecHolder;
+        return codecHandler;
     }
 
     @Override
