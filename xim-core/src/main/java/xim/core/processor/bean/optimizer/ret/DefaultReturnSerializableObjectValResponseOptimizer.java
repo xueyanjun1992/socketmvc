@@ -16,9 +16,9 @@ public class DefaultReturnSerializableObjectValResponseOptimizer extends Process
 
     @Override
     public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getEcho();
+        String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
-        textBody.setEcho(callback);
+        textBody.setResponseKey(callback);
 
         JSONObject body = new JSONObject();
         body.put(returnName,returnVal);

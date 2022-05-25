@@ -8,7 +8,7 @@ public class DefaultReturnPacketValOptimizer extends ProcessorMethodReturn.ValOp
     @Override
     public IPacket value(IContext context, IPacket packet, Object returnVal) {
         IPacket returnPacket = (IPacket) returnVal;
-        returnPacket.setEcho(packet.getEcho());
+        returnPacket.setResponseKey(packet.getResponseKey());
         return returnPacket;
     }
 }

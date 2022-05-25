@@ -14,6 +14,7 @@ import xim.core.adapter.ImComponentAdapter;
 import xim.core.context.IServerContext;
 import xim.core.context.ImChannelContext;
 import xim.core.context.ThreadImContextHandler;
+import xim.core.exception.ResponseException;
 import xim.core.filter.AntPathFilterChain;
 import xim.core.packets.IOPacket;
 import xim.core.packets.ErrorPacket;
@@ -104,9 +105,13 @@ public class WsMsgHandler implements IWsMsgHandler {
         AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters(context,imPacket));
         try {
             filterChain.doFilter(context, null);
+        }catch (ResponseException re){
+            printErr("An exception occurred in the filter chain ===>", re);
+            return WsResponse.fromBytes(packetHandler.toByteBuffer(
+                    new ErrorPacket(re.getResponseMsg(),imPacket.getResponseKey())).array());
         } catch (Exception e) {
             printErr("An exception occurred in the filter chain ===>", e);
-            return WsResponse.fromBytes(packetHandler.toByteBuffer(new ErrorPacket(e)).array());
+            return WsResponse.fromBytes(packetHandler.toByteBuffer(new ErrorPacket(e,imPacket)).array());
         } finally {
             ThreadImContextHandler.remove();
         }

@@ -9,9 +9,9 @@ import xim.core.processor.bean.ProcessorMethodReturn;
 public class DefaultReturnSerializableObjectValOptimizer extends ProcessorMethodReturn.ValOptimizer{
     @Override
     public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getEcho();
+        String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
-        textBody.setEcho(callback);
+        textBody.setResponseKey(callback);
         textBody.setBody(returnVal);
         return new JsonSimplePacket(textBody);
     }

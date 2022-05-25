@@ -14,16 +14,15 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 public class DefaultReturnFileCollectionValOptimizer extends ProcessorMethodReturn.ValOptimizer{
 
     @SuppressWarnings("unchecked")
     @Override
     public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getEcho();
+        String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
-        textBody.setEcho(callback);
+        textBody.setResponseKey(callback);
 
         Collection<File> files = (Collection<File>) returnVal;
         List<ImFile> imFiles = new ArrayList<>(files.size());

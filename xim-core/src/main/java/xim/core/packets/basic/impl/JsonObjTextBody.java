@@ -71,13 +71,13 @@ public class JsonObjTextBody implements TextBodyObj, Serializable {
     }
 
     @JSONField(serialize = false)
-    public String getEcho(){
-        return getHeader(IPacket.ECHO_KEY);
+    public String getResponseKey(){
+        return getHeader(IPacket.RESPONSE_KEY);
     }
 
-    public void setEcho(String callName){
-        setHeader(IPacket.ECHO_KEY,callName);
-        setHeader(IPacket.IS_ECHO_KEY,1);
+    public void setResponseKey(String callName){
+        setHeader(IPacket.RESPONSE_KEY,callName);
+        setHeader(IPacket.IS_RESPONSE_KEY,1);
     }
 
     @Override

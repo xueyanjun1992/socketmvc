@@ -19,8 +19,8 @@ public sealed interface IPacket extends IProtocolPacket,ICommandPacket,IAttrPack
      * @return 客户端回调名称
      */
     @Override
-    default String getEcho(){
-        return this.getStringInTextBody(ECHO_KEY);
+    default String getResponseKey(){
+        return this.getStringInTextBody(RESPONSE_KEY);
     }
 
 

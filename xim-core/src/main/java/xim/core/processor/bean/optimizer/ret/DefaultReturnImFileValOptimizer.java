@@ -12,9 +12,9 @@ import java.io.IOException;
 public class DefaultReturnImFileValOptimizer extends ProcessorMethodReturn.ValOptimizer{
     @Override
     public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getEcho();
+        String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
-        textBody.setEcho(callback);
+        textBody.setResponseKey(callback);
         try {
             return new JsonBinPacket(textBody, (ImFile)returnVal);
         } catch (IOException e) {

@@ -16,13 +16,11 @@ import xim.core.processor.bean.ProcessorMethod;
 import xim.core.processor.bean.ProcessorMethodParam;
 import xim.core.processor.bean.ProcessorMethodReturn;
 import xim.core.util.ClassUtils;
-import xim.core.util.JsonKit;
 import xim.core.util.StringUtils;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -213,27 +211,27 @@ public class CommandDispatcherFilter extends AbstractFilter {
     @Deprecated
     public IPacket responseData(IContext context, IPacket packet,ProcessorMethod processorMethod,Object result) throws IOException {
         ProcessorMethodReturn methodReturn = processorMethod.getReturn();
-        String clientCallback = packet.getEcho();
+        String clientCallback = packet.getResponseKey();
             IPacket imPacket = null;
             if (result instanceof IPacket) {
                 imPacket = (IPacket) result;
             } else if (result instanceof ImFile imFile) {
                 JsonObjTextBody textBody = new JsonObjTextBody();
-                textBody.setEcho(clientCallback);
+                textBody.setResponseKey(clientCallback);
                 imPacket = new JsonBinPacket(textBody, imFile);
             } else if (result instanceof File file) {
                 ImFile imFile = new ImFile(file);
                 JsonObjTextBody textBody = new JsonObjTextBody();
-                textBody.setEcho(clientCallback);
+                textBody.setResponseKey(clientCallback);
                 imPacket = new JsonBinPacket(textBody , imFile);
             } else if (result instanceof ImMultiFile files){
                 JsonObjTextBody textBody = new JsonObjTextBody();
-                textBody.setEcho(clientCallback);
+                textBody.setResponseKey(clientCallback);
                 imPacket = new JsonBinPacket(textBody, files);
             } else {
                 String returnName =  Optional.ofNullable(methodReturn.getReturnName()).orElse("ximParam");
                 JsonObjTextBody textBody = new JsonObjTextBody();
-                textBody.setEcho(clientCallback);
+                textBody.setResponseKey(clientCallback);
                 if (result instanceof String || result instanceof Number) {
                     HashMap<Object, Object> ret = new HashMap<>();
                     ret.put(returnName,result);

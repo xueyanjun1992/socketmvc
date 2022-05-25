@@ -12,15 +12,14 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class DefaultReturnFileArrayValOptimizer extends ProcessorMethodReturn.ValOptimizer{
     @Override
     public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getEcho();
+        String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
-        textBody.setEcho(callback);
+        textBody.setResponseKey(callback);
 
         File[] files = (File[]) returnVal;
         List<ImFile> imFiles = new ArrayList<>(files.length);

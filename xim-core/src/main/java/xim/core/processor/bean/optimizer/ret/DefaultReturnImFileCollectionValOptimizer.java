@@ -8,10 +8,7 @@ import xim.core.packets.biz.ImFile;
 import xim.core.packets.biz.ImMultiFile;
 import xim.core.processor.bean.ProcessorMethodReturn;
 
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -20,9 +17,9 @@ public class DefaultReturnImFileCollectionValOptimizer extends ProcessorMethodRe
     @SuppressWarnings("unchecked")
     @Override
     public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getEcho();
+        String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
-        textBody.setEcho(callback);
+        textBody.setResponseKey(callback);
 
         Collection<ImFile> files = (Collection<ImFile>) returnVal;
 

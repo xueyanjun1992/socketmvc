@@ -63,7 +63,7 @@ public class WsHandshakePacket extends JsonSimplePacket {
     }
 
     @Override
-    public String getEcho() {
+    public String getResponseKey() {
         return "";
     }
 }

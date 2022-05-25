@@ -13,9 +13,9 @@ import java.io.IOException;
 public class DefaultReturnFileValOptimizer extends ProcessorMethodReturn.ValOptimizer{
     @Override
     public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getEcho();
+        String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
-        textBody.setEcho(callback);
+        textBody.setResponseKey(callback);
         try {
             ImFile imFile = new ImFile((File) returnVal);
             return new JsonBinPacket(textBody , imFile);

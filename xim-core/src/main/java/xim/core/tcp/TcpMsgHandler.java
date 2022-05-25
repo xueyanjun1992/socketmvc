@@ -10,8 +10,10 @@ import xim.core.adapter.ImComponentAdapter;
 import xim.core.context.IServerContext;
 import xim.core.context.ImChannelContext;
 import xim.core.context.ThreadImContextHandler;
+import xim.core.exception.ResponseException;
 import xim.core.filter.AntPathFilterChain;
 import xim.core.filter.CommandDispatcherFilter;
+import xim.core.packets.ErrorPacket;
 import xim.core.packets.IOPacket;
 import xim.core.packets.basic.IPacket;
 import xim.core.util.PacketHandler;
@@ -91,15 +93,29 @@ public class TcpMsgHandler implements TioServerHandler {
         AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters(context,imPacket));
         try {
             filterChain.doFilter(context,null);
-        }catch (Exception e){
-            if (logger.isErrorEnabled()) {
-                logger.error("An exception occurred in the filter chain ===>",e);
-            } else {
-                System.err.println("An exception occurred in the filter chain ===>");
-                e.printStackTrace(System.err);
-            }
+        }catch (ResponseException re){
+            printErr(re);
+            context.send(new ErrorPacket(re.getResponseMsg(),imPacket.getResponseKey()));
+        } catch (Exception e){
+            printErr(e);
+            context.send(new ErrorPacket(e,imPacket));
         }finally {
             ThreadImContextHandler.remove();
+        }
+    }
+
+
+    /**
+     * 打印异常
+     *
+     * @param e ex
+     */
+    private void printErr(Exception e) {
+        if (logger.isErrorEnabled()) {
+            logger.error("An exception occurred in the filter chain ===>", e);
+        } else {
+            System.err.println("An exception occurred in the filter chain ===>");
+            e.printStackTrace(System.err);
         }
     }
 }

@@ -8,8 +8,8 @@ public interface ICommandPacket {
 
     String CMD_KEY = "@cmd";
     String PARAMS_KEY = "@par";
-    String ECHO_KEY = "@cbn";
-    String IS_ECHO_KEY = "@iscb";
+    String RESPONSE_KEY = "@cbn";
+    String IS_RESPONSE_KEY = "@iscb";
 
     /**
      * 设置命令码
@@ -26,12 +26,12 @@ public interface ICommandPacket {
      * 获取客户端回调
      * @return 客户端回调名称
      */
-    String getEcho();
+    String getResponseKey();
 
     /**
      * 获取客户端回调
      * @return 客户端回调名称
      */
-    void setEcho(String echo);
+    void setResponseKey(String echo);
 
 }

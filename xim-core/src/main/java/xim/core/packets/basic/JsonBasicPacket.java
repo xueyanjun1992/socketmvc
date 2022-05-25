@@ -85,13 +85,13 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
     }
 
     @Override
-    public String getEcho(){
+    public String getResponseKey(){
         if (clientCallbackName != null && !clientCallbackName.isBlank()){
             return clientCallbackName;
         }
         JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
         if (clientCallbackName == null && textBodyAsJSON != null){
-            clientCallbackName = textBodyAsJSON.getEcho();
+            clientCallbackName = textBodyAsJSON.getResponseKey();
         }
         return clientCallbackName;
     }
@@ -103,9 +103,9 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
      * @return 客户端回调名称
      */
     @Override
-    public void setEcho(String echo) {
+    public void setResponseKey(String echo) {
         JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
-        textBodyAsJSON.setEcho(echo);
+        textBodyAsJSON.setResponseKey(echo);
     }
 
     /**
