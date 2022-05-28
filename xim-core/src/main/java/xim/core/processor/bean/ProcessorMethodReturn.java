@@ -1,10 +1,7 @@
 package xim.core.processor.bean;
 
-import com.alibaba.fastjson.JSONObject;
 import xim.core.context.IContext;
 import xim.core.packets.basic.IPacket;
-import xim.core.packets.basic.impl.JsonObjTextBody;
-import xim.core.packets.basic.impl.JsonSimplePacket;
 import xim.core.packets.biz.ImFile;
 import xim.core.packets.biz.ImMultiFile;
 import xim.core.processor.bean.optimizer.ret.*;
@@ -25,7 +22,9 @@ public class ProcessorMethodReturn {
 
     private ValOptimizer optimizer;
 
-    public ProcessorMethodReturn(String returnName, Type returnType,Class<?> returnClass) {
+    public ProcessorMethodReturn() {}
+
+    public ProcessorMethodReturn(String returnName,  Class<?> returnClass , Type returnType) {
         this.returnName = returnName;
         this.returnType = returnType;
         this.returnClass = returnClass;

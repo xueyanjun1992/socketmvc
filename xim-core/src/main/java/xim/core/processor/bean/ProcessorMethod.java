@@ -34,7 +34,9 @@ public class ProcessorMethod {
     private ProcessorMethodReturn returnObj;
 
     public ProcessorMethod(String cmd,Processor<?> processor, Method method) {
-        this(cmd,processor,method,getMethodParams(method),getMethodReturn(method));
+        this(cmd,processor,method,null,null);
+        this.params = getMethodParams(this);
+        this.returnObj = getMethodReturn(this);
     }
 
     public ProcessorMethod(String cmd,Processor<?> processor, Method method, List<ProcessorMethodParam> params,ProcessorMethodReturn returnObj) {
@@ -46,14 +48,38 @@ public class ProcessorMethod {
         this.name = this.processor.getName() + "#" + this.method.getName();
     }
 
+
+    /**
+     * method中的每个参数都会调用该方法
+     * 用来创建处理参数对象
+     * @param paramName 参数名
+     * @param paramClass 参数class
+     * @param paramType 参数type
+     * @return 参数对象
+     */
+    protected ProcessorMethodParam createMethodParam(String paramName,Class<?> paramClass,Type paramType){
+        return new ProcessorMethodParam(paramName,paramClass,paramType);
+    }
+
+    /**
+     * 创建返回值处理对象
+     * @param returnName 返回值名称
+     * @param returnClass 返回值class
+     * @param returnType 返回值type
+     * @return 返回值对象
+     */
+    protected ProcessorMethodReturn createMethodReturn(String returnName,Class<?> returnClass,Type returnType){
+        return new ProcessorMethodReturn(returnName,returnClass,returnType);
+    }
     /**
      *
      * 获取方法参数列表
-     * @param method me
+     * @param pMethod me
      * @return 封装好的参数列表
      * @throws ProcessorMethodParametricAnalysisException 参数分析异常
      */
-    private static List<ProcessorMethodParam> getMethodParams(Method method) throws ProcessorMethodParametricAnalysisException {
+    protected static List<ProcessorMethodParam> getMethodParams(ProcessorMethod pMethod) throws ProcessorMethodParametricAnalysisException {
+        Method method = pMethod.getMethod();
         Class<?> clazz = method.getDeclaringClass();
         Class<?>[] oldParameterTypes = method.getParameterTypes();
         Parameter[] parameters = method.getParameters();
@@ -90,7 +116,7 @@ public class ProcessorMethod {
                 }
                 Type paramType = parameter.getParameterizedType();
                 Class<?> paramClazz = parameter.getType();
-                processorMethodParams.add(new ProcessorMethodParam(paramName,paramClazz,paramType));
+                processorMethodParams.add(pMethod.createMethodParam(paramName,paramClazz,paramType));
             }
         }catch (Exception e){
             throw new ProcessorMethodParametricAnalysisException("processor 参数分析阶段发生异常 ===>",e);
@@ -98,14 +124,15 @@ public class ProcessorMethod {
         return processorMethodParams;
     }
 
-    private static ProcessorMethodReturn getMethodReturn(Method method){
+    protected static ProcessorMethodReturn getMethodReturn(ProcessorMethod pMethod){
+        Method method = pMethod.getMethod();
         AnnotatedType annotatedReturnType = method.getAnnotatedReturnType();
         ImResponse responseAnnotation = annotatedReturnType.getAnnotation(ImResponse.class);
         String returnName = null;
         if (responseAnnotation!=null){
             returnName = responseAnnotation.returnName();
         }
-       return new ProcessorMethodReturn(returnName,annotatedReturnType.getType(),method.getReturnType());
+       return  pMethod.createMethodReturn(returnName,method.getReturnType(),annotatedReturnType.getType());
     }
 
     public String getCommand() {

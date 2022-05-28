@@ -21,7 +21,9 @@ public class ProcessorMethodParam {
     private Type type;
     private ValOptimizer<?> optimizer;
 
-    public ProcessorMethodParam(String name, Class<?> clazz,Type type) {
+    public ProcessorMethodParam() {}
+
+    public ProcessorMethodParam(String name, Class<?> clazz, Type type) {
         this.name = name;
         this.clazz = clazz;
         this.type = type;
