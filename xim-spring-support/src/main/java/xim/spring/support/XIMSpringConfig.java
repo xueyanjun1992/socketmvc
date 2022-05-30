@@ -4,7 +4,6 @@ import xim.core.codec.IPacketCodec;
 import xim.core.config.XIMConfig;
 import xim.core.filter.IFilter;
 import java.util.Collection;
-import java.util.List;
 
 
 public interface XIMSpringConfig {
