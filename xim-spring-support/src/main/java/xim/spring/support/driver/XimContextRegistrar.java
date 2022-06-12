@@ -18,6 +18,7 @@ import xim.core.ImServer;
 import xim.core.processor.annotation.ImProcessor;
 import xim.spring.support.XIMSpringConfig;
 import xim.spring.support.annotation.EnableXIM;
+import xim.spring.support.context.ImContextSpringWrapper;
 import xim.spring.support.context.ImServerContextSpringWrapper;
 import java.util.*;
 
@@ -84,6 +85,11 @@ public class XimContextRegistrar implements ImportBeanDefinitionRegistrar, Resou
         serverContextSpringWrapperDefinition.setBeanClass(ImServerContextSpringWrapper.class);
         serverContextSpringWrapperDefinition.setLazyInit(false);
         beanDefinitionRegistry.registerBeanDefinition(ImServerContextSpringWrapper.class.getName(),serverContextSpringWrapperDefinition);
+
+        GenericBeanDefinition imContextSpringWrapperDefinition = new GenericBeanDefinition();
+        imContextSpringWrapperDefinition.setBeanClass(ImContextSpringWrapper.class);
+        imContextSpringWrapperDefinition.setLazyInit(false);
+        beanDefinitionRegistry.registerBeanDefinition(ImContextSpringWrapper.class.getName(),imContextSpringWrapperDefinition);
     }
 
     /**

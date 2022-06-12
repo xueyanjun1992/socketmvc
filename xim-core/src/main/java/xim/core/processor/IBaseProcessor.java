@@ -1,9 +1,11 @@
 package xim.core.processor;
 
 import xim.core.context.IContext;
+import xim.core.context.ImChannelContext;
 import xim.core.context.ImChannelContextThreadWrapper;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.ImPacketStaticFactory;
+import xim.core.packets.basic.JsonBasicPacket;
 import xim.core.packets.biz.ImFile;
 import xim.core.packets.biz.ImMultiFile;
 
@@ -15,12 +17,18 @@ public interface IBaseProcessor {
     IContext iContext = new ImChannelContextThreadWrapper();
 
 
-    default void responsePacket(IPacket simpleParam) {
-        iContext.send((simpleParam));
+    default void responsePacket(IPacket response) {
+        ImChannelContext context = ((ImChannelContextThreadWrapper) iContext).getContext();
+        IPacket packet = context.getPacket();
+        if (packet != null){
+            response.setResponseKey(packet.getResponseKey());
+        }
+        context.send(response);
     }
 
     default void response(Object simpleParam) {
-        iContext.send((ImPacketStaticFactory.createSimplePacket(simpleParam)));
+        JsonBasicPacket response = ImPacketStaticFactory.createSimplePacket(simpleParam);
+        responsePacket(response);
     }
 
     default void sendToUser(IPacket packet,String user) {

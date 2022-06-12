@@ -20,6 +20,7 @@ public interface IServerContext {
     List<IContext> getByGroup(String group);
     ListWithLock<IContext> getByGroupWithLock(String group);
     void send(ListWithLock<IContext> contexts, IPacket packet);
+    void send(List<IContext> contexts,IPacket packet);
     void send(IContext context,IPacket packet);
     void sendToUser(String user, IPacket packet);
     void sendToUserNullable(String user, IPacket packet, ConsumerDoubleVal<String,IPacket> nullableCall);

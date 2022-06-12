@@ -22,7 +22,7 @@ public class JsonKit {
         mapping.put(java.sql.Date.class, new SimpleDateFormatSerializer("yyyy-MM-dd HH:mm:ss"));
         mapping.put(java.sql.Timestamp.class, new SimpleDateFormatSerializer("yyyy-MM-dd HH:mm:ss"));
         mapping.put(java.sql.Time.class, new SimpleDateFormatSerializer("HH:mm:ss"));
-//        mapping.put(java.time.LocalDateTime.class, new SimpleDateFormatSerializer("HH:mm:ss"));
+        mapping.put(java.lang.Long.class, new ToStringSerializer());
     }
 
     public static SerializeConfig put(Class<?> clazz, SerializeFilter filter) {

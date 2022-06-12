@@ -125,6 +125,12 @@ public class ImServerContext implements IServerContext {
         });
     }
 
+    public void send(List<IContext> contexts,IPacket packet) {
+        for (IContext context : contexts) {
+            send(context,packet);
+        }
+    }
+
     public void send(IContext context,IPacket packet){
         context.send(packet);
     }

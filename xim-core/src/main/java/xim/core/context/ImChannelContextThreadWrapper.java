@@ -6,7 +6,7 @@ import xim.core.packets.basic.IPacket;
 
 public class ImChannelContextThreadWrapper extends ImChannelContext {
 
-    private ImChannelContext getContext(){
+    public ImChannelContext getContext(){
         return ThreadImContextHandler.get();
     }
 

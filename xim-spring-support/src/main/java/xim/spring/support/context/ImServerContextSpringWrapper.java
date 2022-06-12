@@ -72,6 +72,11 @@ public class ImServerContextSpringWrapper implements IServerContext {
     }
 
     @Override
+    public void send(List<IContext> contexts, IPacket packet) {
+        target.send(contexts,packet);
+    }
+
+    @Override
     public void send(IContext context, IPacket packet) {
         target.send(context,packet);
     }
