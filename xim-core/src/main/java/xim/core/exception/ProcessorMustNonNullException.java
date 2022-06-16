@@ -4,7 +4,7 @@ package xim.core.exception;
  * 处理器必须非空异常
  * @author xueyanjun
  */
-public class ProcessorMustNonNullException extends RuntimeException{
+public class ProcessorMustNonNullException extends XIMBaseException{
     /**
      * Constructs a new runtime exception with {@code null} as its
      * detail message.  The cause is not initialized, and may subsequently be

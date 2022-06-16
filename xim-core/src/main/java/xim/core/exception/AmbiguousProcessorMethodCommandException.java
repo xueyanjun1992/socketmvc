@@ -4,7 +4,7 @@ package xim.core.exception;
  * 处理器存在模糊方法命令异常
  * @author xueyanjun
  */
-public class AmbiguousProcessorMethodCommandException extends RuntimeException{
+public class AmbiguousProcessorMethodCommandException extends XIMBaseException{
     /**
      * Constructs a new runtime exception with {@code null} as its
      * detail message.  The cause is not initialized, and may subsequently be

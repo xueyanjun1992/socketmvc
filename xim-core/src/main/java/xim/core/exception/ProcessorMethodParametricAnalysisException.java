@@ -4,7 +4,7 @@ package xim.core.exception;
  * 处理器方法参数分析异常
  * @author xueyanjun
  */
-public class ProcessorMethodParametricAnalysisException extends RuntimeException{
+public class ProcessorMethodParametricAnalysisException extends XIMBaseException{
 
     /**
      * Constructs a new runtime exception with {@code null} as its

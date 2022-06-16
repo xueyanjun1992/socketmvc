@@ -220,6 +220,22 @@ public class ImServerContext implements IServerContext {
         context.close();
     }
 
+    @Override
+    public void close(List<IContext> context) {
+        for (IContext iContext : context) {
+            iContext.close();
+        }
+    }
+
+    @Override
+    public void close(ListWithLock<IContext> context) {
+        context.handle((WriteLockHandler<List<IContext>>) iContexts -> {
+            for (IContext iContext : iContexts) {
+                iContext.close();
+            }
+        });
+    }
+
     /**
      * 将客户端设置进黑名单
      *

@@ -1,6 +1,6 @@
 package xim.core.exception;
 
-public class ResponseException extends RuntimeException{
+public class ResponseException extends XIMBaseException{
 
     private final Object responseMsg;
 

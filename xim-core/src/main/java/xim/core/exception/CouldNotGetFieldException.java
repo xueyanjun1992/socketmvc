@@ -4,7 +4,7 @@ package xim.core.exception;
  * 无法获取字段异常
  * @author xueyanjun
  */
-public class CouldNotGetFieldException extends RuntimeException{
+public class CouldNotGetFieldException extends XIMBaseException{
     /**
      * Constructs a new runtime exception with {@code null} as its
      * detail message.  The cause is not initialized, and may subsequently be

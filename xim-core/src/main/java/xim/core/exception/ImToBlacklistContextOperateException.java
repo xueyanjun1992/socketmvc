@@ -4,7 +4,7 @@ package xim.core.exception;
  * 黑名单上下文操作异常
  * @author xueyanjun
  */
-public class ImToBlacklistContextOperateException extends RuntimeException{
+public class ImToBlacklistContextOperateException extends XIMBaseException{
     /**
      * Constructs a new runtime exception with {@code null} as its
      * detail message.  The cause is not initialized, and may subsequently be

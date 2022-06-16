@@ -34,6 +34,8 @@ public interface IServerContext {
     void unbindGroup(String user,String group);
     boolean getUserIsOnline(String user);
     void close(IContext context);
+    void close(List<IContext> context);
+    void close(ListWithLock<IContext> context);
 
     /**
      * 将客户端设置进黑名单

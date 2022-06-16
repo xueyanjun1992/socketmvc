@@ -4,7 +4,7 @@ package xim.core.exception;
  * 无法转换字段类型异常
  * @author xueyanjun
  */
-public class CouldNotCastFieldTypeException extends RuntimeException {
+public class CouldNotCastFieldTypeException extends XIMBaseException {
 
     /**
      * Constructs a new runtime exception with {@code null} as its

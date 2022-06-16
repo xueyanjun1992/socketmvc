@@ -3,6 +3,8 @@ package xim.core.filter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import xim.core.context.IContext;
+import xim.core.exception.ResponseException;
+import xim.core.exception.XIMBaseException;
 import xim.core.packets.basic.IFilePacket;
 import xim.core.packets.basic.IMultiFilePacket;
 import xim.core.packets.basic.IPacket;
@@ -145,6 +147,9 @@ public class CommandDispatcherFilter extends AbstractFilter {
                 context.send(imPacket);
             }
 
+        }catch (XIMBaseException xe){
+            // 响应异常时，直接抛出，避免循环异常
+            throw xe;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

@@ -142,6 +142,16 @@ public class ImServerContextSpringWrapper implements IServerContext {
     }
 
     @Override
+    public void close(List<IContext> contexts) {
+        target.close(contexts);
+    }
+
+    @Override
+    public void close(ListWithLock<IContext> contexts) {
+        target.close(contexts);
+    }
+
+    @Override
     public void setContextToBlacklist(IContext context) {
         target.setContextToBlacklist(context);
     }
