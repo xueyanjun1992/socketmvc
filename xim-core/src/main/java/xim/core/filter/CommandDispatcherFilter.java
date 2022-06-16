@@ -21,6 +21,7 @@ import xim.core.util.ClassUtils;
 import xim.core.util.StringUtils;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.List;
@@ -150,8 +151,14 @@ public class CommandDispatcherFilter extends AbstractFilter {
         }catch (XIMBaseException xe){
             // 响应异常时，直接抛出，避免循环异常
             throw xe;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        }catch (InvocationTargetException ite){
+            Throwable ta = ite.getTargetException();
+            if (ta instanceof XIMBaseException xe){
+                throw xe;
+            }
+            throw new XIMBaseException(ite);
+        }catch (Exception e) {
+            throw new XIMBaseException(e);
         }
     }
 
