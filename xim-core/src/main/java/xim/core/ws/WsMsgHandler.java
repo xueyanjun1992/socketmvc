@@ -46,7 +46,7 @@ public class WsMsgHandler implements IWsMsgHandler {
     }
 
     @Override
-    public HttpResponse handshake(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) throws Exception {
+    public HttpResponse handshake(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) {
         WsHandshakePacket imWsHandshakePacket = new WsHandshakePacket(httpRequest, httpResponse, channelContext);
         ImChannelContext context = new ImChannelContext(channelContext, "ws");
         context.setPacket(imWsHandshakePacket);
@@ -68,7 +68,7 @@ public class WsMsgHandler implements IWsMsgHandler {
     }
 
     @Override
-    public void onAfterHandshaked(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) throws Exception {
+    public void onAfterHandshaked(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) {
         WsHandshakePacket imWsHandshakePacket = new WsHandshakePacket(httpRequest, httpResponse, channelContext);
         imWsHandshakePacket.setHandshakeFlag((byte) 1);
         ImChannelContext context = new ImChannelContext(channelContext, "ws");
@@ -91,7 +91,7 @@ public class WsMsgHandler implements IWsMsgHandler {
      * 字节消息（binaryType = arraybuffer）过来后会走这个方法
      */
     @Override
-    public Object onBytes(WsRequest wsRequest, byte[] bytes, ChannelContext channelContext) throws Exception {
+    public Object onBytes(WsRequest wsRequest, byte[] bytes, ChannelContext channelContext) {
 //       WsSessionContext wsSessionContext = (WsSessionContext) channelContext.get();
 //       HttpRequest httpRequest = wsSessionContext.getHandshakeRequest();//获取websocket握手包
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
@@ -122,10 +122,24 @@ public class WsMsgHandler implements IWsMsgHandler {
      * 当客户端发close flag时，会走这个方法
      */
     @Override
-    public Object onClose(WsRequest wsRequest, byte[] bytes, ChannelContext channelContext) throws Exception {
+    public Object onClose(WsRequest wsRequest, byte[] bytes, ChannelContext channelContext) {
         ImChannelContext context = new ImChannelContext(channelContext, "ws");
         SocketClosePacket packet = new SocketClosePacket();
-        context.close();
+        context.setPacket(packet);
+        context.setServerContext(serverContext);
+        ThreadImContextHandler.set(context);
+
+        // 构造过滤器器链条，并开始执行链条内的任务
+        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters(context,packet));
+        try {
+            filterChain.doFilter(context, null);
+        }catch (Exception e) {
+            printErr("An exception occurred in the filter chain ===>", e);
+            packet.getTextBodyAsObj().setBody(e.getLocalizedMessage());
+        } finally {
+            ThreadImContextHandler.remove();
+        }
+
         return WsResponse.fromBytes(packetHandler.toByteBuffer(packet).array());
     }
 
@@ -133,10 +147,12 @@ public class WsMsgHandler implements IWsMsgHandler {
      * 字符消息（binaryType = blob）过来后会走这个方法
      */
     @Override
-    public Object onText(WsRequest wsRequest, String text, ChannelContext channelContext) throws Exception {
+    public Object onText(WsRequest wsRequest, String text, ChannelContext channelContext) {
         ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        SocketClosePacket packet = new SocketClosePacket();
+        context.send(packet);
         context.close();
-        return WsResponse.fromText("暂不支持", StandardCharsets.UTF_8.name());
+        return null;
     }
 
     @Override

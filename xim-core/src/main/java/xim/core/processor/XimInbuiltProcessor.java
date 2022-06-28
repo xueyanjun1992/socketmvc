@@ -1,17 +1,12 @@
 package xim.core.processor;
 
 import xim.core.context.IContext;
+import xim.core.packets.SocketClosePacket;
+import xim.core.packets.WsHandshakePacket;
 import xim.core.packets.basic.IPacket;
 import xim.core.packets.basic.JsonBasicPacket;
-import xim.core.packets.WsHandshakePacket;
-import xim.core.packets.biz.BeatHeartMessage;
-import xim.core.context.ImChannelContext;
 import xim.core.processor.annotation.ImCommand;
 import xim.core.processor.annotation.ImProcessor;
-import xim.core.util.JsonKit;
-
-import java.io.File;
-import java.util.List;
 
 @ImProcessor("/@")
 public class XimInbuiltProcessor {
@@ -27,6 +22,10 @@ public class XimInbuiltProcessor {
         return packet;
     }
 
+    /**
+     * websocket 握手阶段会回调当前函数
+     * @param packet 消息包
+     */
     @ImCommand("ws-handshake")
     public void wsHandshake(IPacket packet){
         if (packet instanceof WsHandshakePacket wsPacket){
@@ -39,12 +38,28 @@ public class XimInbuiltProcessor {
         }
     }
 
+    /**
+     * websocket 握手完成后回调当前函数
+     * @param packet 消息包
+     * @param context tcp上下文
+     */
     @ImCommand("ws-handshake-after")
     public void wsHandshakeAfter(IPacket packet, IContext context){
         if (packet instanceof WsHandshakePacket wsPacket){
             // 已经握手成功
             context.send(wsPacket);
         }
+    }
+
+
+    /**
+     * 客户端主动触发关闭socket时回调当前函数
+     * @param packet 消息包
+     * @param context tcp上下文
+     */
+    @ImCommand("socket-close")
+    public void socketOnClose(SocketClosePacket packet, IContext context){
+        // 客户端主动触发关闭socket时回调当前函数
     }
 
 }

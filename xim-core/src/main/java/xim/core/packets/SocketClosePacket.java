@@ -6,8 +6,7 @@ import xim.core.packets.basic.impl.JsonSimplePacket;
 public class SocketClosePacket extends JsonSimplePacket {
 
     public SocketClosePacket(){
-        JsonObjTextBody textBody = new JsonObjTextBody();
-        textBody.setCommand("/@socket-close");
-        this.textBody = textBody;
+        this.textBody = new JsonObjTextBody();
+        this.setCommand("/@socket-close");
     }
 }
