@@ -172,12 +172,26 @@ public class ImChannelContext implements IContext {
         if (packet == null){
             return null;
         }
+        // 当前要发送的数据包中未标识cmd命令码的情况下
         if (StringUtils.isEmpty(packet.getCommand())){
-            IPacket thisPacket = this.getPacket();
-            if (thisPacket != null){
-                packet.setCommand(thisPacket.getCommand());
+            // 优先从本context对象中取持有的数据包，将要发送的包的cmd与context数据包设置为一致
+            boolean success = setPacketCmd(this.getPacket(), packet);
+            if (!success){
+                // 当从本context设置cmd失败后, 从线程对象中获取当前线程持有的context,并再次尝试设置cmd
+                ImChannelContext threadContext = ThreadImContextHandler.get();
+                if (threadContext != null){
+                    setPacketCmd(threadContext.getPacket(),packet);
+                }
             }
         }
         return new IOPacket(packet);
+    }
+
+    private boolean setPacketCmd(IPacket origin,IPacket target){
+        if (origin != null){
+            target.setCommand(origin.getCommand());
+            return true;
+        }
+        return false;
     }
 }

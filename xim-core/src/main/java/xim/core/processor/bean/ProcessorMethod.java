@@ -11,6 +11,7 @@ import xim.core.processor.annotation.ImParam;
 
 import java.lang.reflect.*;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 /**
@@ -85,41 +86,69 @@ public class ProcessorMethod {
         Parameter[] parameters = method.getParameters();
         List<ProcessorMethodParam> processorMethodParams = new ArrayList<>(parameters.length);
 
-        // 采用java字节码分析获取参数列表
-        ClassPool pool = ClassPool.getDefault();
-        try {
-            CtClass clz = pool.get(clazz.getName());
-            CtClass[] params = new CtClass[oldParameterTypes.length];
-            for (int i = 0; i < oldParameterTypes.length; i++) {
-                params[i] = pool.getCtClass(oldParameterTypes[i].getName());
-            }
-            CtMethod cm = clz.getDeclaredMethod(method.getName(), params);
-            MethodInfo methodInfo = cm.getMethodInfo();
-            CodeAttribute codeAttribute = methodInfo.getCodeAttribute();
-            LocalVariableAttribute paramAttr = (LocalVariableAttribute) codeAttribute
-                    .getAttribute(LocalVariableAttribute.tag);
-            int pos = Modifier.isStatic(cm.getModifiers()) ? 0 : 1;
-
-            for (int i = 0; i < parameters.length; i++) {
-                Parameter parameter = parameters[i];
-                ImParam imParamAnnotation = parameter.getAnnotation(ImParam.class);
-                ImBody imBodyAnnotation = parameter.getAnnotation(ImBody.class);
-                String paramName = null;
-                if (imBodyAnnotation == null){
-                    if (imParamAnnotation != null){
-                        if (!imParamAnnotation.root()){
-                            paramName = imParamAnnotation.value();
-                        }
-                    }else {
-                        paramName = paramAttr.variableName(i + pos);
-                    }
+        if (parameters.length > 0){
+            // 采用java字节码分析获取参数列表
+            ClassPool pool = ClassPool.getDefault();
+            try {
+                CtClass clz = pool.get(clazz.getName());
+                CtClass[] params = new CtClass[oldParameterTypes.length];
+                for (int i = 0; i < oldParameterTypes.length; i++) {
+                    params[i] = pool.getCtClass(oldParameterTypes[i].getName());
                 }
-                Type paramType = parameter.getParameterizedType();
-                Class<?> paramClazz = parameter.getType();
-                processorMethodParams.add(pMethod.createMethodParam(paramName,paramClazz,paramType));
+                CtMethod cm = clz.getDeclaredMethod(method.getName(), params);
+                MethodInfo methodInfo = cm.getMethodInfo();
+                CodeAttribute codeAttribute = methodInfo.getCodeAttribute();
+                LocalVariableAttribute paramAttr = (LocalVariableAttribute) codeAttribute
+                        .getAttribute(LocalVariableAttribute.tag);
+                int pos = Modifier.isStatic(cm.getModifiers()) ? 0 : 1;
+
+                if (pos == 0){ // 静态方法不需要实例调用
+                    Processor<?> _p = pMethod.getProcessor();
+                    Processor<?> _p1 = new Processor<>(_p.getName(), _p.getClazz(), null);
+                    pMethod.setProcessor(_p1);
+                }
+                // 从局部变量表中分析方法行参名称
+                ArrayList<String> paramsName = new ArrayList<>();
+                int localVarTableLen = paramAttr.tableLength();
+                for (int i = 0; i < localVarTableLen; i++) {
+                    String name = paramAttr.variableName(i);
+                    if (!name.equals("this")){
+                        continue;
+                    }
+                    paramsName.add(name);
+                    for (int j = 0;j < parameters.length; j++) {
+                        name = paramAttr.variableName(i + j + 1);
+                        paramsName.add(name);
+                    }
+                    break;
+                }
+
+                for (int i = 0; i < parameters.length; i++) {
+                    Parameter parameter = parameters[i];
+                    ImParam imParamAnnotation = parameter.getAnnotation(ImParam.class);
+                    ImBody imBodyAnnotation = parameter.getAnnotation(ImBody.class);
+                    String paramName = null;
+                    if (imBodyAnnotation == null){
+                        if (imParamAnnotation != null){
+                            if (!imParamAnnotation.root()){
+                                paramName = imParamAnnotation.value();
+                            }
+                        }else {
+                            if (paramsName.size() > 0){
+                                paramName = paramsName.get(i + pos);
+                            }else {
+                                paramName = parameter.getName();
+                            }
+                        }
+                    }
+                    Type paramType = parameter.getParameterizedType();
+                    Class<?> paramClazz = parameter.getType();
+                    processorMethodParams.add(pMethod.createMethodParam(paramName,paramClazz,paramType));
+                }
+            }catch (Exception e){
+                throw new ProcessorMethodParametricAnalysisException("processor 参数分析阶段发生异常 ===>",e);
             }
-        }catch (Exception e){
-            throw new ProcessorMethodParametricAnalysisException("processor 参数分析阶段发生异常 ===>",e);
+
         }
         return processorMethodParams;
     }

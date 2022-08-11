@@ -2,6 +2,8 @@ package xim.core.packets.biz;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import xim.core.packets.basic.IPacket;
+import xim.core.util.JsonKit;
 
 public interface IMessage<C> {
 
@@ -15,7 +17,7 @@ public interface IMessage<C> {
      * 获取消息类型
      * @return 类型
      */
-    String getCmd();
+    Integer getType();
 
     /**
      * 获取消息创建时间
@@ -30,31 +32,35 @@ public interface IMessage<C> {
     C getContent();
 
 
-
     default String toJsonStr(){
-        return JSON.toJSONString(this);
+        return JsonKit.toJSONString(this);
     }
     default byte[] toBytes(){
-        return JSON.toJSONBytes(this);
+        return JsonKit.toJsonBytes(this);
     }
 
-    public abstract static class Builder<T extends IMessage , B extends IMessage.Builder<T,B>>{
-        /**
-         * 消息创建时间
-         */
-        protected Long createTime;
+    IPacket toPacket(String cmd);
+
+    abstract class Builder<T extends IMessage<?> , B extends IMessage.Builder<T,B>>{
+
         /**
          * 消息id，全局唯一
          */
         protected String id ;
         /**
-         * 消息cmd命令;
+         * 消息类型;
          */
-        protected Integer cmd ;
+        protected Integer type ;
         /**
-         * 扩展字段;
+         * 消息创建时间
          */
-        protected JSONObject extras;
+        protected Long createTime;
+
+        /**
+         * 消息内容
+         */
+        protected Object content;
+
 
         private final B builder = this.getThis();
 
@@ -63,28 +69,23 @@ public interface IMessage<C> {
          */
         protected abstract B getThis();
 
-        public B setCreateTime(Long createTime) {
+        public B createTime(Long createTime) {
             this.createTime = createTime;
             return builder;
         }
-        public B setId(String id) {
+        public B id(String id) {
             this.id = id;
             return builder;
         }
-        public B setCmd(Integer cmd) {
-            this.cmd = cmd;
-            return builder;
-        }
-        public B addExtra(String key , Object value) {
-            if (null != value) {
-                if (null == extras) {
-                    this.extras = new JSONObject();
-                }
-                this.extras.put(key, value);
-            }
+        public B type(Integer type) {
+            this.type = type;
             return builder;
         }
 
+        public B content(Object content) {
+            this.content = content;
+            return builder;
+        }
         /**
          * 供子类实现的抽象构建对象
          */

@@ -1,11 +1,13 @@
 package xim.core.packets.biz;
 
-import com.alibaba.fastjson.annotation.JSONField;
+import xim.core.packets.ImPacketStaticFactory;
+import xim.core.packets.basic.IPacket;
+import xim.core.packets.basic.JsonBasicPacket;
 
 public class BeatHeartMessage implements IMessage<Byte> {
 
     private Byte content;
-    private String id;
+    private final String id;
 
     public BeatHeartMessage() {
         this.id = String.valueOf(System.currentTimeMillis());
@@ -13,14 +15,14 @@ public class BeatHeartMessage implements IMessage<Byte> {
 
     @Override
     public String getId() {
-        return null;
+        return this.id;
     }
 
-    @JSONField(name = "@cmd")
     @Override
-    public String getCmd() {
-        return "/@beat-heart";
+    public Integer getType() {
+        return 0;
     }
+
 
     @Override
     public Long getCreateTime() {
@@ -30,6 +32,13 @@ public class BeatHeartMessage implements IMessage<Byte> {
     @Override
     public Byte getContent() {
         return content;
+    }
+
+    @Override
+    public IPacket toPacket(String cmd) {
+        JsonBasicPacket packet = ImPacketStaticFactory.createSimplePacket(this);
+        packet.setCommand(cmd);
+        return packet;
     }
 
     public void setContent(Byte content) {

@@ -9,13 +9,15 @@ import xim.core.config.XIMConfig;
 import xim.core.context.IServerContext;
 import xim.core.context.ImServerContext;
 import xim.core.filter.IFilter;
-import xim.core.packets.ImPacketStaticFactory;
-import xim.core.tcp.TcpServer;
 import xim.core.tcp.TcpMsgHandler;
+import xim.core.tcp.TcpServer;
 import xim.core.ws.WsMsgHandler;
 import xim.core.ws.WsServer;
 import java.lang.reflect.InvocationTargetException;
-import java.util.*;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * im服务启动类
@@ -100,8 +102,8 @@ public class ImServer {
             wsConfig.setName("xim-ws-server");
             wsConfig.setHeartbeatTimeout(600000); // 十分钟没有收发报文则移除连接
             // 设置ssl
-            if (ximConfig.getWsSsl() != null){
-                XIMConfig.SSL wsSsl = ximConfig.getWsSsl();
+            XIMConfig.SSL wsSsl = ximConfig.getWsSsl();
+            if (wsSsl != null){
                 wsConfig.useSsl(wsSsl.getKeyStoreFile(), wsSsl.getTrustStoreFile(), wsSsl.getPassword());
             }
             this.wsServer =  wsServer.getTioServer();
@@ -113,8 +115,8 @@ public class ImServer {
             // 十分钟没有收发报文则移除连接
             tcpConfig.setHeartbeatTimeout(600000);
             // 设置ssl
-            if (ximConfig.getTcpSsl() != null){
-                XIMConfig.SSL tcpSsl = ximConfig.getTcpSsl();
+            XIMConfig.SSL tcpSsl = ximConfig.getTcpSsl();
+            if (tcpSsl != null){
                 tcpConfig.useSsl(tcpSsl.getKeyStoreFile(), tcpSsl.getTrustStoreFile(), tcpSsl.getPassword());
             }
             this.tcpServer = new TcpServer(tcpConfig);

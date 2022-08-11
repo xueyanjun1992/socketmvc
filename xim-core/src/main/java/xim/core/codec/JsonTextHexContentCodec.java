@@ -35,7 +35,7 @@ public class JsonTextHexContentCodec implements IPacketCodec {
         //收到的数据是否足够组包
         int isDataEnough = readableLength - neededLength;
 
-        if (isDataEnough > 0) { //组包成功
+        if (isDataEnough >= 0) { //组包成功
             byte[] textBodyBytes = new byte[textBodyLen];
             buffer.get(textBodyBytes);
             byte[] binBodyBytes = new byte[binBodyLen];

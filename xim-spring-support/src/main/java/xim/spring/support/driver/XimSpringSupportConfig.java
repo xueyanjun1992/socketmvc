@@ -5,7 +5,9 @@ import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Component;
 import xim.core.codec.IPacketCodec;
+import xim.core.codec.ProtocolCodecHandler;
 import xim.core.config.DefaultXimConfig;
+import xim.core.filter.FilterHandler;
 import xim.core.filter.IFilter;
 import xim.core.processor.ProcessorMethodHandler;
 import xim.core.processor.annotation.ImProcessor;
@@ -41,6 +43,25 @@ public class XimSpringSupportConfig extends DefaultXimConfig {
         return ximSpringConfig.getEnableWs();
     }
 
+    @Override
+    public String getWsIP() {
+        return ximSpringConfig.getWsIP();
+    }
+
+    @Override
+    public SSL getWsSsl() {
+        return ximSpringConfig.getWsSsl();
+    }
+
+    @Override
+    public String getTcpIP() {
+        return ximSpringConfig.getTcpIP();
+    }
+
+    @Override
+    public SSL getTcpSsl() {
+        return ximSpringConfig.getTcpSsl();
+    }
 
     @Override
     public int getWsPort() {
@@ -51,7 +72,6 @@ public class XimSpringSupportConfig extends DefaultXimConfig {
     public int getTcpPort() {
         return ximSpringConfig.getTcpPort();
     }
-
 
     @Override
     public Collection<IFilter> getFilters() {
