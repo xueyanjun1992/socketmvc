@@ -19,6 +19,6 @@ public @interface EnableXIM {
     /**
      * 其它配置，例如端口配置，过滤器配置等
      */
-    Class< ? extends XIMSpringConfig> config();
+    Class< ? extends XIMSpringConfig>[] configs();
 
 }

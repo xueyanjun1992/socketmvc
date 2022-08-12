@@ -32,7 +32,7 @@ public class XimContextRegistrar implements ImportBeanDefinitionRegistrar, Resou
 
     static Set<BeanDefinitionHolder> beanDefinitionHolders;
 
-    static XIMSpringConfig ximSpringConfig;
+    static Collection<XIMSpringConfig> ximSpringConfigs;
 
     static Set<String> scans;
 
@@ -59,14 +59,14 @@ public class XimContextRegistrar implements ImportBeanDefinitionRegistrar, Resou
      * @param attributes 注解对象
      */
     protected void registerXIMConfig(BeanDefinitionRegistry beanDefinitionRegistry, AnnotationAttributes attributes){
-        Class< ? extends XIMSpringConfig> config = attributes.getClass("config");
-
-        //@EnableXIM 注解配置上的XIMSpringConfig类
-        GenericBeanDefinition ximSpringConfigBeanDefinition = new GenericBeanDefinition();
-        ximSpringConfigBeanDefinition.setBeanClass(config);
-        ximSpringConfigBeanDefinition.setLazyInit(true);
-        beanDefinitionRegistry.registerBeanDefinition(config.getName(),ximSpringConfigBeanDefinition);
-
+        Class<?>[] configs =  attributes.getClassArray("configs");
+        for (Class<?> config : configs) {
+            //@EnableXIM 注解配置上的XIMSpringConfig类
+            GenericBeanDefinition ximSpringConfigBeanDefinition = new GenericBeanDefinition();
+            ximSpringConfigBeanDefinition.setBeanClass(config);
+            ximSpringConfigBeanDefinition.setLazyInit(true);
+            beanDefinitionRegistry.registerBeanDefinition(config.getName(),ximSpringConfigBeanDefinition);
+        }
         //内置的xim spring配置支持类（与@EnableXIM注解上的配置类联合使用加载最终的配置）
         GenericBeanDefinition ximConfigBeanDefinition = new GenericBeanDefinition();
         ximConfigBeanDefinition.setBeanClass(XimSpringSupportConfig.class);
@@ -131,10 +131,11 @@ public class XimContextRegistrar implements ImportBeanDefinitionRegistrar, Resou
         ApplicationContext applicationContext = contextRefreshedEvent.getApplicationContext();
         XimSpringSupportConfig config = applicationContext.getBean(XimSpringSupportConfig.class);
         //applicationContext.getAutowireCapableBeanFactory().autowireBean();
-        if (ximSpringConfig == null){
-            ximSpringConfig = applicationContext.getBean(XIMSpringConfig.class);
+        if (ximSpringConfigs == null){
+            Map<String, XIMSpringConfig> ximSpringConfigMap = applicationContext.getBeansOfType(XIMSpringConfig.class);
+            ximSpringConfigs = ximSpringConfigMap.values();
         }
-        config.setXimSpringConfig(ximSpringConfig);
+        config.setXimSpringConfig(ximSpringConfigs);
         config.setProcessorScanPackage(scans);
 
         // 从spring的扫描结果中获取到扫描到的class传递给 ximConfig

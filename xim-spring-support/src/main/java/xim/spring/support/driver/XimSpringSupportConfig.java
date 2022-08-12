@@ -5,15 +5,14 @@ import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Component;
 import xim.core.codec.IPacketCodec;
-import xim.core.codec.ProtocolCodecHandler;
 import xim.core.config.DefaultXimConfig;
-import xim.core.filter.FilterHandler;
 import xim.core.filter.IFilter;
 import xim.core.processor.ProcessorMethodHandler;
 import xim.core.processor.annotation.ImProcessor;
 import xim.core.processor.bean.Processor;
 import xim.spring.support.XIMSpringConfig;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -24,63 +23,43 @@ public class XimSpringSupportConfig extends DefaultXimConfig {
     @Autowired
     private SpringXimProcessorHandler processorHandler;
 
-    private XIMSpringConfig ximSpringConfig;
+    private Collection<XIMSpringConfig> ximSpringConfigs;
 
     private Set<String> processorScanPackage;
 
     private List<Class<?>> processorClasses;
 
-    public void setXimSpringConfig(XIMSpringConfig ximSpringConfig) {
-        this.ximSpringConfig = ximSpringConfig;
+    public void setXimSpringConfig(Collection<XIMSpringConfig> ximSpringConfigs) {
+        this.ximSpringConfigs = ximSpringConfigs;
     }
 
     @Override
-    public boolean getEnableTcp() {
-        return ximSpringConfig.getEnableTcp();
-    }
-
-    public boolean getEnableWs() {
-        return ximSpringConfig.getEnableWs();
-    }
-
-    @Override
-    public String getWsIP() {
-        return ximSpringConfig.getWsIP();
-    }
-
-    @Override
-    public SSL getWsSsl() {
-        return ximSpringConfig.getWsSsl();
-    }
-
-    @Override
-    public String getTcpIP() {
-        return ximSpringConfig.getTcpIP();
-    }
-
-    @Override
-    public SSL getTcpSsl() {
-        return ximSpringConfig.getTcpSsl();
-    }
-
-    @Override
-    public int getWsPort() {
-        return ximSpringConfig.getWsPort();
-    }
-
-    @Override
-    public int getTcpPort() {
-        return ximSpringConfig.getTcpPort();
+    public List<XIMSpringConfig> getIpConfigs() {
+        return List.copyOf(ximSpringConfigs);
     }
 
     @Override
     public Collection<IFilter> getFilters() {
-        return ximSpringConfig.getFilters();
+        Collection<IFilter> filters = new ArrayList<>();
+        for (XIMSpringConfig ximSpringConfig : ximSpringConfigs) {
+            Collection<IFilter> fls = ximSpringConfig.getFilters();
+            if (fls != null){
+                filters.addAll(fls);
+            }
+        }
+        return filters;
     }
 
     @Override
     public Collection<IPacketCodec> getPacketCodecs() {
-        return ximSpringConfig.getPacketCodecs();
+        Collection<IPacketCodec> packetCodecs = new ArrayList<>();
+        for (XIMSpringConfig ximSpringConfig : ximSpringConfigs) {
+            Collection<IPacketCodec> pcs = ximSpringConfig.getPacketCodecs();
+            if (pcs != null){
+                packetCodecs.addAll(pcs);
+            }
+        }
+        return packetCodecs;
     }
 
     @Override

@@ -22,9 +22,7 @@ import xim.core.packets.SocketClosePacket;
 import xim.core.packets.WsHandshakePacket;
 import xim.core.packets.basic.IPacket;
 import xim.core.util.PacketHandler;
-
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 
 public class WsMsgHandler implements IWsMsgHandler {
 
@@ -48,7 +46,7 @@ public class WsMsgHandler implements IWsMsgHandler {
     @Override
     public HttpResponse handshake(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) {
         WsHandshakePacket imWsHandshakePacket = new WsHandshakePacket(httpRequest, httpResponse, channelContext);
-        ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        ImChannelContext context = new ImChannelContext(channelContext, httpRequest.isSslEncrypted() ? "wss" : "ws");
         context.setPacket(imWsHandshakePacket);
         context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
@@ -71,7 +69,7 @@ public class WsMsgHandler implements IWsMsgHandler {
     public void onAfterHandshaked(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) {
         WsHandshakePacket imWsHandshakePacket = new WsHandshakePacket(httpRequest, httpResponse, channelContext);
         imWsHandshakePacket.setHandshakeFlag((byte) 1);
-        ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        ImChannelContext context = new ImChannelContext(channelContext, httpRequest.isSslEncrypted() ? "wss" : "ws");
         context.setPacket(imWsHandshakePacket);
         context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
@@ -97,7 +95,7 @@ public class WsMsgHandler implements IWsMsgHandler {
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
         IPacket imPacket = packetHandler.toPacket(buffer);
 
-        ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        ImChannelContext context = new ImChannelContext(channelContext, wsRequest.isSslEncrypted() ? "wss" : "ws");
         context.setPacket(imPacket);
         context.setServerContext(serverContext);
         ThreadImContextHandler.set(context);
@@ -123,7 +121,7 @@ public class WsMsgHandler implements IWsMsgHandler {
      */
     @Override
     public Object onClose(WsRequest wsRequest, byte[] bytes, ChannelContext channelContext) {
-        ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        ImChannelContext context = new ImChannelContext(channelContext, wsRequest.isSslEncrypted() ? "wss" : "ws");
         SocketClosePacket packet = new SocketClosePacket();
         context.setPacket(packet);
         context.setServerContext(serverContext);
@@ -148,7 +146,7 @@ public class WsMsgHandler implements IWsMsgHandler {
      */
     @Override
     public Object onText(WsRequest wsRequest, String text, ChannelContext channelContext) {
-        ImChannelContext context = new ImChannelContext(channelContext, "ws");
+        ImChannelContext context = new ImChannelContext(channelContext, wsRequest.isSslEncrypted() ? "wss" : "ws");
         SocketClosePacket packet = new SocketClosePacket();
         context.send(packet);
         context.close();

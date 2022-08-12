@@ -61,8 +61,10 @@ public class ImServerContext implements IServerContext {
 
     private String getType(ChannelContext context) {
         String name = context.getTioConfig().getName();
+        name = name.substring(0,name.lastIndexOf(":"));
         return switch (name){
            case "xim-ws-server" -> "ws";
+           case "xim-wss-server" -> "wss";
            case "xim-tcp-server" -> "tcp";
            default -> server.getName();
         };

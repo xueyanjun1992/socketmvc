@@ -13,7 +13,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 
 public class WsServer extends WsServerStarter {
 
-    private  TioServer server;
+    private TioServer server;
 
     public WsServer(int port, IWsMsgHandler wsMsgHandler) throws IOException {
         super(port, wsMsgHandler);
