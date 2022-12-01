@@ -81,12 +81,6 @@ public class JsonObjTextBody implements TextBodyObj, Serializable {
     }
 
     @Override
-    public <T> T getObject(String key, TypeReference<T> typeReference) {
-        Object param = getBody();
-        return TypeUtils.cast(param, typeReference.getType(), ParserConfig.getGlobalInstance());
-    }
-
-    @Override
     public String toString() {
         return JsonKit.toJSONString(this);
     }
@@ -316,6 +310,21 @@ public class JsonObjTextBody implements TextBodyObj, Serializable {
             return TypeUtils.cast(obj, type, ParserConfig.getGlobalInstance());
         }catch (JSONException e){
             throw new CouldNotCastFieldTypeException(String.format("参数%s 类型转换异常，期望：%s ,实际：%s",key,obj.getClass(),type), e);
+        }
+    }
+
+    @Override
+    public <T> T getObject(String key, TypeReference<T> typeReference) {
+        Object param = getBody();
+        if (param == null){
+            return null;
+        }
+        checkParam(key,param);
+        Object obj = castBodyToJsonObj(param).get(key);
+        try {
+            return TypeUtils.cast(obj, typeReference.getType(), ParserConfig.getGlobalInstance());
+        }catch (JSONException e){
+            throw new CouldNotCastFieldTypeException(String.format("参数%s 类型转换异常，期望：%s ,实际：%s",key,obj.getClass(),typeReference.getType()), e);
         }
     }
 

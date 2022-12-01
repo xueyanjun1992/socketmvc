@@ -32,7 +32,7 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
         this.binBody = binBody;
     }
 
-    public JsonBinPacket(JsonObjTextBody textBody, ImMultiFile files) throws IOException {
+    public JsonBinPacket(JsonObjTextBody textBody, ImMultiFile files) {
         this.textBody = textBody;
         int totalLen = files.getTotalSizeOfFiles(null);
         ByteBuffer buffer = ByteBuffer.allocate(totalLen);
@@ -51,7 +51,7 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
         this.getTextBodyAsObj().setHeader(FILE_TYPE_KEY, 1);
     }
 
-    public JsonBinPacket(JsonObjTextBody textBody, ImFile file) throws IOException {
+    public JsonBinPacket(JsonObjTextBody textBody, ImFile file) {
         this.textBody = textBody;
         this.file = file;
         this.binBody = file.getBytes();
@@ -75,29 +75,31 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
     public ImFile getFile() {
         JSONObject headers = this.getTextBodyAsObj().getHeaders();
         Integer uploadType = headers.getInteger(FILE_TYPE_KEY);
-        if (uploadType != null){
-            if (uploadType ==0){
-                //  0代表按照单文件解析方式取二进制内容解析成文件
-                if (file == null) {
-                    byte[] binBody = getFileBinary();
-                    if (binBody != null && binBody.length > 0){
-                        file = new ImFile(binBody, getFilename());
-                        int partTotalNumber = getPartTotalNumber();
-                        if (partTotalNumber > 1) {
-                            file.setPart(true);
-                            file.setPartTotalNumber(partTotalNumber);
-                            file.setPartNumber(getPartNumber());
-                            file.setPartStartIndex(getPartStartIndex());
-                            file.setPartEndIndex(getPartEndIndex());
-                        }
-                    }
+        if (uploadType == null){
+            return file;
+        }
+        if (uploadType ==0){
+            //  0代表按照单文件解析方式取二进制内容解析成文件
+            if (file != null){
+                return file;
+            }
+            byte[] binBody = getFileBinary();
+            if (binBody != null && binBody.length > 0){
+                file = new ImFile(binBody, getFilename());
+                int partTotalNumber = getPartTotalNumber();
+                if (partTotalNumber > 1) {
+                    file.setPart(true);
+                    file.setPartTotalNumber(partTotalNumber);
+                    file.setPartNumber(getPartNumber());
+                    file.setPartStartIndex(getPartStartIndex());
+                    file.setPartEndIndex(getPartEndIndex());
                 }
-            }else {
-                // 多文件解析方式
-                ImMultiFile multiFile = this.getMultiFile();
-                if (multiFile != null && !multiFile.isEmpty()) {
-                    file = multiFile.getFile(0);
-                }
+            }
+        }else {
+            // 多文件解析方式
+            ImMultiFile multiFile = this.getMultiFile();
+            if (multiFile != null && !multiFile.isEmpty()) {
+                file = multiFile.getFile(0);
             }
         }
         return file;

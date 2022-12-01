@@ -15,10 +15,6 @@ public class DefaultReturnImMultiFileValOptimizer extends ProcessorMethodReturn.
         String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
         textBody.setResponseKey(callback);
-        try {
-            return new JsonBinPacket(textBody, (ImMultiFile)returnVal);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        return new JsonBinPacket(textBody, (ImMultiFile)returnVal);
     }
 }

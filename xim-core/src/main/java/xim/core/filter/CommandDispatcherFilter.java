@@ -3,7 +3,9 @@ package xim.core.filter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import xim.core.context.IContext;
+import xim.core.exception.ProcessorExecException;
 import xim.core.exception.ResponseException;
+import xim.core.exception.UnknownException;
 import xim.core.exception.XIMBaseException;
 import xim.core.packets.basic.IFilePacket;
 import xim.core.packets.basic.IMultiFilePacket;
@@ -153,12 +155,13 @@ public class CommandDispatcherFilter extends AbstractFilter {
             throw xe;
         }catch (InvocationTargetException ite){
             Throwable ta = ite.getTargetException();
-            if (ta instanceof XIMBaseException xe){
-                throw xe;
+            if (ta instanceof RuntimeException rta){
+                throw rta;
+            }else {
+                throw new ProcessorExecException(ta);
             }
-            throw new XIMBaseException(ite);
         }catch (Exception e) {
-            throw new XIMBaseException(e);
+            throw new UnknownException(e);
         }
     }
 

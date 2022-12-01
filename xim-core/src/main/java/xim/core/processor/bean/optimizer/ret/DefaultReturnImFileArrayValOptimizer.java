@@ -23,10 +23,6 @@ public class DefaultReturnImFileArrayValOptimizer extends ProcessorMethodReturn.
         List<ImFile> imFiles = Arrays.asList(files);
 
         ImMultiFile multiFile = new ImMultiFile(imFiles);
-        try {
-            return new JsonBinPacket(textBody , multiFile);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        return new JsonBinPacket(textBody , multiFile);
     }
 }

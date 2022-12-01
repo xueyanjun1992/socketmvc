@@ -30,7 +30,6 @@ public interface ICommandPacket {
 
     /**
      * 获取客户端回调
-     * @return 客户端回调名称
      */
     void setResponseKey(String echo);
 

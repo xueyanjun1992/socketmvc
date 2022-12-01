@@ -24,19 +24,11 @@ public class DefaultReturnFileArrayValOptimizer extends ProcessorMethodReturn.Va
         File[] files = (File[]) returnVal;
         List<ImFile> imFiles = new ArrayList<>(files.length);
 
-        try {
-            for (File file : files) {
-                imFiles.add(new ImFile(file));
-            }
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
+        for (File file : files) {
+            imFiles.add(new ImFile(file));
         }
 
         ImMultiFile multiFile = new ImMultiFile(imFiles);
-        try {
-            return new JsonBinPacket(textBody , multiFile);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        return new JsonBinPacket(textBody , multiFile);
     }
 }

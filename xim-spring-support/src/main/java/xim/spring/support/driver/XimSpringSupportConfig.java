@@ -12,10 +12,7 @@ import xim.core.processor.annotation.ImProcessor;
 import xim.core.processor.bean.Processor;
 import xim.spring.support.XIMSpringConfig;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Configuration
 public class XimSpringSupportConfig extends DefaultXimConfig {
@@ -40,7 +37,7 @@ public class XimSpringSupportConfig extends DefaultXimConfig {
 
     @Override
     public Collection<IFilter> getFilters() {
-        Collection<IFilter> filters = new ArrayList<>();
+        Collection<IFilter> filters = new HashSet<>();
         for (XIMSpringConfig ximSpringConfig : ximSpringConfigs) {
             Collection<IFilter> fls = ximSpringConfig.getFilters();
             if (fls != null){
@@ -52,7 +49,7 @@ public class XimSpringSupportConfig extends DefaultXimConfig {
 
     @Override
     public Collection<IPacketCodec> getPacketCodecs() {
-        Collection<IPacketCodec> packetCodecs = new ArrayList<>();
+        Collection<IPacketCodec> packetCodecs = new HashSet<>();
         for (XIMSpringConfig ximSpringConfig : ximSpringConfigs) {
             Collection<IPacketCodec> pcs = ximSpringConfig.getPacketCodecs();
             if (pcs != null){

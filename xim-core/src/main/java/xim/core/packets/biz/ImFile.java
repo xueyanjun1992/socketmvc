@@ -1,5 +1,7 @@
 package xim.core.packets.biz;
 
+import xim.core.lambda.WrapExceptionSupplier;
+
 import java.io.*;
 
 public class ImFile implements Serializable, Comparable<ImFile> {
@@ -20,33 +22,33 @@ public class ImFile implements Serializable, Comparable<ImFile> {
     private Integer partEndIndex;
 
 
-    public ImFile(byte[] bytes , String fileName) {
+    public ImFile(byte[] bytes, String fileName) {
         this.bytes = bytes;
         this.fileName = fileName;
         this.size = bytes.length;
     }
 
-    public ImFile(File file) throws FileNotFoundException {
+    public ImFile(File file){
         this.fileName = file.getName();
-        this.in = new FileInputStream(file);
+        this.in = WrapExceptionSupplier.handleAsCheckedException(()->new FileInputStream(file));
         this.size = (int) file.length();
     }
 
-    public ImFile(InputStream inputStream, String fileName) throws IOException {
+    public ImFile(InputStream inputStream, String fileName) {
         this.in = inputStream;
         this.fileName = fileName;
-        this.size = inputStream.available();
+        this.size = WrapExceptionSupplier.handleAsCheckedException(inputStream::available);
     }
 
 
-    public void transferTo(File to) throws IOException {
-        FileOutputStream outputStream = new FileOutputStream(to);
+    public void transferTo(File to) {
+        FileOutputStream outputStream = WrapExceptionSupplier.handleAsCheckedException(()->new FileOutputStream(to));
         transferTo(outputStream);
     }
 
-    public void transferTo(OutputStream toStream) throws IOException {
+    public void transferTo(OutputStream toStream){
         InputStream inputStream = getInputStream();
-        inputStream.transferTo(toStream);
+        WrapExceptionSupplier.handleAsCheckedException(()->inputStream.transferTo(toStream));
     }
 
 
@@ -57,9 +59,9 @@ public class ImFile implements Serializable, Comparable<ImFile> {
         return in;
     }
 
-    public byte[] getBytes() throws IOException {
+    public byte[] getBytes(){
         if (bytes == null && in != null){
-             bytes = in.readAllBytes();
+            bytes =  WrapExceptionSupplier.handleAsCheckedException(()-> in.readAllBytes());
         }
         return bytes;
     }
@@ -126,4 +128,5 @@ public class ImFile implements Serializable, Comparable<ImFile> {
     public int compareTo(ImFile o) {
         return Integer.compare(this.getSize(),o.getSize());
     }
+
 }

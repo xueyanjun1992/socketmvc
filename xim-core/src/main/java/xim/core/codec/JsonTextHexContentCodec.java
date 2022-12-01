@@ -10,7 +10,7 @@ import xim.core.util.JsonKit;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 
-public class JsonTextHexContentCodec implements IPacketCodec {
+public class JsonTextHexContentCodec extends AbstractCodec {
 
     protected final int HEADER_LENGTH = 9;
 

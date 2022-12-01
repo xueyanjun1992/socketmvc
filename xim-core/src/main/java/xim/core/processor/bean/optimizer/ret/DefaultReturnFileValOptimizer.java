@@ -16,11 +16,7 @@ public class DefaultReturnFileValOptimizer extends ProcessorMethodReturn.ValOpti
         String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
         textBody.setResponseKey(callback);
-        try {
-            ImFile imFile = new ImFile((File) returnVal);
-            return new JsonBinPacket(textBody , imFile);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        ImFile imFile = new ImFile((File) returnVal);
+        return new JsonBinPacket(textBody , imFile);
     }
 }

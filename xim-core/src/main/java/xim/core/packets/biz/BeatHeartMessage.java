@@ -25,7 +25,7 @@ public class BeatHeartMessage implements IMessage<Byte> {
 
 
     @Override
-    public Long getCreateTime() {
+    public Long getCreateAt() {
         return null;
     }
 

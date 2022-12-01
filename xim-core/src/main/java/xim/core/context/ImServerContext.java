@@ -9,7 +9,7 @@ import org.tio.utils.lock.SetWithLock;
 import org.tio.utils.lock.WriteLockHandler;
 import xim.core.ImServer;
 import xim.core.config.XIMConfig;
-import xim.core.lambda.ConsumerDoubleVal;
+import xim.core.lambda.DoubleValConsumer;
 import xim.core.packets.basic.IPacket;
 import java.util.ArrayList;
 import java.util.List;
@@ -119,6 +119,10 @@ public class ImServerContext implements IServerContext {
         return new ListWithLock<>(userContexts);
     }
 
+    public IContext getByCurrentThread(){
+        return ThreadImContextHandler.get();
+    }
+
     public void send(ListWithLock<IContext> contexts,IPacket packet) {
         contexts.handle((ReadLockHandler<List<IContext>>) iContexts -> {
             for (IContext context : iContexts) {
@@ -143,7 +147,7 @@ public class ImServerContext implements IServerContext {
         });
     }
 
-    public void sendToUserNullable(String user, IPacket packet, ConsumerDoubleVal<String,IPacket> nullableCall){
+    public void sendToUserNullable(String user, IPacket packet, DoubleValConsumer<String,IPacket> nullableCall){
         ListWithLock<IContext> userWithLock = getByUserWithLock(user);
         if (userWithLock == null || userWithLock.size() == 0){
             if (nullableCall != null){
@@ -160,7 +164,7 @@ public class ImServerContext implements IServerContext {
         });
     }
 
-    public void sendToGroupNullable(String group, IPacket packet, ConsumerDoubleVal<String,IPacket> nullableCall){
+    public void sendToGroupNullable(String group, IPacket packet, DoubleValConsumer<String,IPacket> nullableCall){
         ListWithLock<IContext> groupWithLock = getByGroupWithLock(group);
         if (groupWithLock == null || groupWithLock.size() == 0){
             if (nullableCall != null){
@@ -169,6 +173,10 @@ public class ImServerContext implements IServerContext {
             return;
         }
         send(groupWithLock,packet);
+    }
+
+    public void sendToCurrentThread(IPacket packet){
+        getByCurrentThread().send(packet);
     }
 
     public void bindUser(IContext context,String user) {

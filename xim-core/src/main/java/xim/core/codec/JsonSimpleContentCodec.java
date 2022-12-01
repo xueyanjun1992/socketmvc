@@ -11,7 +11,7 @@ import xim.core.util.BytesUtils;
 import xim.core.util.JsonKit;
 import java.nio.ByteBuffer;
 
-public class JsonSimpleContentCodec implements IPacketCodec{
+public class JsonSimpleContentCodec extends AbstractCodec{
 
     protected final int HEADER_LENGTH = 5;
 

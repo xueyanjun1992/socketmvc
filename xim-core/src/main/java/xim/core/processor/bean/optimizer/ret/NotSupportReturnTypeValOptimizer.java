@@ -9,7 +9,7 @@ import java.lang.reflect.Type;
 
 public class NotSupportReturnTypeValOptimizer extends ProcessorMethodReturn.ValOptimizer {
 
-    private Type returnType;
+    private final Type returnType;
 
     public NotSupportReturnTypeValOptimizer(Type returnType) {
         this.returnType = returnType;

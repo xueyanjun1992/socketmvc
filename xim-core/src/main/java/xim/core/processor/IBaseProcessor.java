@@ -39,15 +39,15 @@ public interface IBaseProcessor {
         iContext.sendToUser(user, (ImPacketStaticFactory.createSimplePacket(simpleParam)));
     }
 
-    default void sendToUser(String user, Object simpleParam, File file) throws IOException {
+    default void sendToUser(String user, Object simpleParam, File file) {
         iContext.sendToUser(user, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 
-    default void sendToUser(String user, Object simpleParam, ImFile file) throws IOException {
+    default void sendToUser(String user, Object simpleParam, ImFile file) {
         iContext.sendToUser(user, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 
-    default void sendToUser(String user, Object simpleParam, ImMultiFile file) throws IOException {
+    default void sendToUser(String user, Object simpleParam, ImMultiFile file) {
         iContext.sendToUser(user, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 
@@ -59,15 +59,15 @@ public interface IBaseProcessor {
         iContext.sendToGroup(group, (ImPacketStaticFactory.createSimplePacket(simpleParam)));
     }
 
-    default void sendToGroup(String group, Object simpleParam, File file) throws IOException {
+    default void sendToGroup(String group, Object simpleParam, File file) {
         iContext.sendToGroup(group, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 
-    default void sendToGroup(String group, Object simpleParam, ImFile file) throws IOException {
+    default void sendToGroup(String group, Object simpleParam, ImFile file) {
         iContext.sendToGroup(group, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 
-    default void sendToGroup(String group, Object simpleParam, ImMultiFile file) throws IOException {
+    default void sendToGroup(String group, Object simpleParam, ImMultiFile file) {
         iContext.sendToGroup(group, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 }

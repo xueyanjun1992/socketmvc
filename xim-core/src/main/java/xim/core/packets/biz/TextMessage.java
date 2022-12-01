@@ -25,7 +25,7 @@ public class TextMessage implements IMessage<String>{
     }
 
     @Override
-    public Long getCreateTime() {
+    public Long getCreateAt() {
         return createTime;
     }
 

@@ -27,19 +27,11 @@ public class DefaultReturnFileCollectionValOptimizer extends ProcessorMethodRetu
         Collection<File> files = (Collection<File>) returnVal;
         List<ImFile> imFiles = new ArrayList<>(files.size());
 
-        try {
-            for (File file : files) {
-                imFiles.add(new ImFile(file));
-            }
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
+        for (File file : files) {
+            imFiles.add(new ImFile(file));
         }
 
         ImMultiFile multiFile = new ImMultiFile(imFiles);
-        try {
-            return new JsonBinPacket(textBody , multiFile);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        return new JsonBinPacket(textBody , multiFile);
     }
 }

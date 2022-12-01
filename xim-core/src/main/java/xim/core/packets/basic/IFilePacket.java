@@ -6,10 +6,15 @@ import java.util.Map;
 
 public interface IFilePacket {
 
+    /*文件名称标识*/
     String FILENAME_KEY = "@file";
+    /*文件零件总数标识*/
     String FILE_PART_TOTAL_NUM_KEY = "@file-ptn";
+    /*文件零件当前数标识*/
     String FILE_PART_NUM_KEY = "@file-pn";
+    /*文件二进制起始索引标识(起始索引和结束索引共同标识了在 packet报文中获取文件的索引区间)*/
     String FILE_PART_START_INDEX_KEY = "@file-psi";
+    /*文件二进制结束索引标识(起始索引和结束索引共同标识了在 packet报文中获取文件的索引区间)*/
     String FILE_PART_END_INDEX_KEY = "@file-pse";
 
     /**

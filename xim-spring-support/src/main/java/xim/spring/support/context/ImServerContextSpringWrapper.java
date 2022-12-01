@@ -6,7 +6,7 @@ import xim.core.ImServer;
 import xim.core.config.XIMConfig;
 import xim.core.context.IContext;
 import xim.core.context.IServerContext;
-import xim.core.lambda.ConsumerDoubleVal;
+import xim.core.lambda.DoubleValConsumer;
 import xim.core.packets.basic.IPacket;
 import java.util.List;
 
@@ -67,6 +67,11 @@ public class ImServerContextSpringWrapper implements IServerContext {
     }
 
     @Override
+    public IContext getByCurrentThread() {
+        return target.getByCurrentThread();
+    }
+
+    @Override
     public void send(ListWithLock<IContext> contexts, IPacket packet) {
         target.send(contexts,packet);
     }
@@ -87,7 +92,7 @@ public class ImServerContextSpringWrapper implements IServerContext {
     }
 
     @Override
-    public void sendToUserNullable(String user, IPacket packet, ConsumerDoubleVal<String, IPacket> nullableCall) {
+    public void sendToUserNullable(String user, IPacket packet, DoubleValConsumer<String, IPacket> nullableCall) {
         target.sendToUserNullable(user,packet,nullableCall);
     }
 
@@ -97,8 +102,13 @@ public class ImServerContextSpringWrapper implements IServerContext {
     }
 
     @Override
-    public void sendToGroupNullable(String group, IPacket packet, ConsumerDoubleVal<String, IPacket> nullableCall) {
+    public void sendToGroupNullable(String group, IPacket packet, DoubleValConsumer<String, IPacket> nullableCall) {
         target.sendToGroupNullable(group,packet,nullableCall);
+    }
+
+    @Override
+    public void sendToCurrentThread(IPacket packet) {
+        target.sendToCurrentThread(packet);
     }
 
     @Override

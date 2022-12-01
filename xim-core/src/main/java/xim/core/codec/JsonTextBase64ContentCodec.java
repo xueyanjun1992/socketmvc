@@ -11,7 +11,7 @@ import xim.core.util.JsonKit;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 
-public class JsonTextBase64ContentCodec implements IPacketCodec {
+public class JsonTextBase64ContentCodec extends AbstractCodec {
 
     protected final int HEADER_LENGTH = 9;
 

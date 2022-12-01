@@ -4,7 +4,7 @@ import org.tio.core.TioConfig;
 import org.tio.utils.lock.ListWithLock;
 import xim.core.ImServer;
 import xim.core.config.XIMConfig;
-import xim.core.lambda.ConsumerDoubleVal;
+import xim.core.lambda.DoubleValConsumer;
 import xim.core.packets.basic.IPacket;
 import java.util.List;
 
@@ -19,13 +19,15 @@ public interface IServerContext {
     ListWithLock<IContext> getByUserWithLock(String user);
     List<IContext> getByGroup(String group);
     ListWithLock<IContext> getByGroupWithLock(String group);
+    IContext getByCurrentThread();
     void send(ListWithLock<IContext> contexts, IPacket packet);
     void send(List<IContext> contexts,IPacket packet);
     void send(IContext context,IPacket packet);
     void sendToUser(String user, IPacket packet);
-    void sendToUserNullable(String user, IPacket packet, ConsumerDoubleVal<String,IPacket> nullableCall);
+    void sendToUserNullable(String user, IPacket packet, DoubleValConsumer<String,IPacket> nullableCall);
     void sendToGroup(String group, IPacket packet);
-    void sendToGroupNullable(String group, IPacket packet, ConsumerDoubleVal<String,IPacket> nullableCall);
+    void sendToGroupNullable(String group, IPacket packet, DoubleValConsumer<String,IPacket> nullableCall);
+    void sendToCurrentThread(IPacket packet);
     void bindUser(IContext context,String user);
     void bindGroup(IContext context,String group);
     void unbindUser(IContext context,String user);

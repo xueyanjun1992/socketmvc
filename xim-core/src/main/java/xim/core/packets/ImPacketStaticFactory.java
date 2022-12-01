@@ -29,19 +29,19 @@ public class ImPacketStaticFactory {
         return new JsonBinPacket(createTextBody(param),binBody);
     }
 
-    public static JsonBasicPacket createBinPacket(Object param, File binBody) throws IOException {
+    public static JsonBasicPacket createBinPacket(Object param, File binBody) {
         return createBinPacket(param,new ImFile(binBody));
     }
 
-    public static JsonBasicPacket createBinPacket(Object param, ImFile binBody) throws IOException {
+    public static JsonBasicPacket createBinPacket(Object param, ImFile binBody) {
         return new JsonBinPacket(createTextBody(param),binBody);
     }
 
-    public static JsonBasicPacket createBinPacket(Object param, ImMultiFile binBody) throws IOException {
+    public static JsonBasicPacket createBinPacket(Object param, ImMultiFile binBody) {
         return new JsonBinPacket(createTextBody(param),binBody);
     }
 
-    public static JsonBasicPacket createBinPacket(Object param, List<ImFile> binBody) throws IOException {
+    public static JsonBasicPacket createBinPacket(Object param, List<ImFile> binBody) {
         return createBinPacket(param,new ImMultiFile(binBody));
     }
 }
