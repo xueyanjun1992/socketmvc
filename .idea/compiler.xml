@@ -6,9 +6,10 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="xim-core" />
-        <module name="xim-client" />
-        <module name="xim-spring-support" />
+        <module name="socketmvc-client" />
+        <module name="socketmvc-server" />
+        <module name="socketmvc-core" />
+        <module name="socketmvc-spring-support" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel target="17" />

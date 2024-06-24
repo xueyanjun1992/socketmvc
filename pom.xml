@@ -4,21 +4,22 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>net.zy</groupId>
-    <artifactId>x-im</artifactId>
+    <groupId>xueyanjun</groupId>
+    <artifactId>socketmvc</artifactId>
     <packaging>pom</packaging>
     <version>1.0</version>
     <modules>
-        <module>xim-core</module>
-        <module>xim-client</module>
-        <module>xim-spring-support</module>
+        <module>socketmvc-core</module>
+        <module>socketmvc-client</module>
+        <module>socketmvc-spring-support</module>
+        <module>socketmvc-server</module>
     </modules>
 
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
 
-        <logback.version>1.2.11</logback.version>
+        <logback.version>1.2.13</logback.version>
         <slf4j.version>1.7.36</slf4j.version>
         <hutool.version>5.7.22</hutool.version>
     </properties>
@@ -29,13 +30,13 @@
             <dependency>
                 <groupId>org.t-io</groupId>
                 <artifactId>tio-core</artifactId>
-                <version>3.8.2.v20220628-RELEASE</version>
+                <version>3.8.5.v20230901-RELEASE</version>
             </dependency>
 
             <dependency>
                 <groupId>org.t-io</groupId>
                 <artifactId>tio-websocket-server</artifactId>
-                <version>3.8.2.v20220628-RELEASE</version>
+                <version>3.8.5.v20230901-RELEASE</version>
             </dependency>
 
             <!-- log framework start -->
@@ -44,6 +45,7 @@
                 <artifactId>slf4j-log4j12</artifactId>
                 <version>${slf4j.version}</version>
             </dependency>
+
             <dependency>
                 <groupId>org.slf4j</groupId>
                 <artifactId>slf4j-ext</artifactId>
