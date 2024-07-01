@@ -1,25 +1,16 @@
 package socketmvc.client.ws;
 
-import org.java_websocket.client.WebSocketClient;
-import org.java_websocket.handshake.ServerHandshake;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.tio.websocket.common.WsResponse;
+import org.tio.websocket.client.config.WsClientConfig;
+import org.tio.websocket.common.Opcode;
+import org.tio.websocket.common.WsPacket;
+import socketmvc.client.context.SocketChannel;
 import socketmvc.client.session.SocketCliSession;
-import socketmvc.core.adapter.SocketComponentAdapter;
 import socketmvc.core.codec.IPacketCodec;
 import socketmvc.core.config.SocketMvcConfig;
-import socketmvc.core.context.ConfigContext;
-import socketmvc.core.exception.ResponseException;
-import socketmvc.core.filter.AntPathFilterChain;
 import socketmvc.core.filter.IFilter;
-import socketmvc.core.packets.ErrorPacket;
-import socketmvc.core.packets.basic.IPacket;
-import socketmvc.core.util.PacketHandler;
-
 import java.lang.reflect.InvocationTargetException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -27,12 +18,15 @@ import java.util.Optional;
 import java.util.Set;
 
 public class WsClient {
-    private static Logger log = LoggerFactory.getLogger(WsClient.class);
+    private static final Logger log = LoggerFactory.getLogger(WsClient.class);
+
     protected SocketMvcConfig mvcConfig;
+    protected SocketChannel globalSocketChannel;
 
     public WsClient(SocketMvcConfig mvcConfig) {
         this.mvcConfig = mvcConfig;
     }
+
 
     public void connect() throws Exception {
 
@@ -68,16 +62,16 @@ public class WsClient {
             throw new RuntimeException(e);
         }
 
-
-        WebSocketClient client = getWebSocketClient(ipConfig);
+        WsIoClient client = getWebSocketClient(ipConfig);
+        globalSocketChannel = new SocketChannel(client.getWsMsgHandler().getSession(),  client.getWsMsgHandler().getPacketHandler());
         // 连接到服务器
         client.connect();
     }
 
-    private WebSocketClient getWebSocketClient(SocketMvcConfig.IpConfig ipConfig) throws URISyntaxException {
+    private WsIoClient getWebSocketClient(SocketMvcConfig.IpConfig ipConfig) throws Exception {
         WsMsgHandler wsMsgHandler = new WsMsgHandler(mvcConfig);
+        WsIoClient client = new WsIoClient(ipConfig.getHost(), wsMsgHandler);
         // 创建WebSocket客户端实例
-        WsIoClient client = new WsIoClient(new URI(ipConfig.getHost()),wsMsgHandler);
         wsMsgHandler.setSession(new SocketCliSession() {
             @Override
             public void send(String msg) {
@@ -101,7 +95,7 @@ public class WsClient {
 
             @Override
             public boolean isConnected() {
-                return client.isOpen();
+               return client.isConnected();
             }
 
             @Override
@@ -112,48 +106,85 @@ public class WsClient {
         return client;
     }
 
-    public static class WsIoClient extends WebSocketClient{
+    public static class WsIoClient{
 
         private final WsMsgHandler wsMsgHandler;
+        private final org.tio.websocket.client.WsClient client;
 
-        public WsIoClient(URI serverUri, WsMsgHandler wsMsgHandler) {
-            super(serverUri);
+        public WsIoClient(String serverUrl, WsMsgHandler wsMsgHandler) throws Exception {
+            client = org.tio.websocket.client.WsClient.create(
+                serverUrl,
+                new WsClientConfig(
+                    e -> wsMsgHandler.onOpen((short) 101,"Switching Protocols"),
+                    e -> {
+                        WsPacket data = e.data;
+                        Opcode wsOpcode = data.getWsOpcode();
+                        if (wsOpcode == Opcode.BINARY){
+                            wsMsgHandler.onMessage(ByteBuffer.wrap(data.getBody()));
+                        } else if (wsOpcode == Opcode.TEXT) {
+                            wsMsgHandler.onMessage(data.getWsBodyText());
+                        }
+                    },
+                    e -> {
+                        try {
+                            wsMsgHandler.onClose(e.code, e.reason, e.wasClean);
+                        }catch (Exception ex){
+                            wsMsgHandler.onError(ex);
+                        }
+                    },
+                    e -> wsMsgHandler.onError(new RuntimeException(e.msg)),
+                    e-> {
+                        if (e instanceof Exception){
+                            wsMsgHandler.onError((Exception) e);
+                        }else {
+                            wsMsgHandler.onError(new RuntimeException(e));
+                        }
+                    }
+                )
+            );
             this.wsMsgHandler = wsMsgHandler;
         }
 
-        @Override
-        public void onOpen(ServerHandshake handshake) {
-            wsMsgHandler.onOpen(handshake.getHttpStatus(),handshake.getHttpStatusMessage());
+        public void send(String msg) {
+            client.getWs().send(msg);
         }
 
-        @Override
-        public void onMessage(String message) {
-            // 处理接收到的消息
-            wsMsgHandler.onMessage(message);
+        public void send(byte[] msg) {
+            client.getWs().send(msg);
         }
 
-        @Override
-        public void onMessage(ByteBuffer bytes) {
-            wsMsgHandler.onMessage(bytes);
+        public void send(ByteBuffer msg) {
+            client.getWs().send(msg);
         }
 
-        @Override
-        public void onClose(int code, String reason, boolean remote) {
+        public void reconnect() {
             try {
-                wsMsgHandler.onClose(code,reason,remote);
-            }catch (Exception e){
-                onError(e);
+                client.close();
+                client.connect();
+            } catch (Exception e) {
+                throw new RuntimeException(e);
             }
         }
 
-        @Override
-        public void onError(Exception ex) {
-            wsMsgHandler.onError(ex);
+        public void connect() throws Exception {
+            client.connect();
         }
 
-        @Override
-        public void connect() {
-            super.connect();
+        public boolean isConnected() {
+            int readyState = client.getWs().getReadyState();
+            return readyState == 1;
         }
+
+        public void close() {
+            client.close();
+        }
+
+        public WsMsgHandler getWsMsgHandler() {
+            return wsMsgHandler;
+        }
+    }
+
+    public SocketChannel getGlobalSocketChannel() {
+        return globalSocketChannel;
     }
 }

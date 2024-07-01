@@ -30,6 +30,8 @@ public class SocketServerStarter {
 
     protected SocketMvcConfig socketMvcConfig;
 
+    protected SocketServerContext serverContext;
+
     protected List<TioServerConfig> ioConfigs = new ArrayList<>();
 
     protected List<IoServer> ioServers = new ArrayList<>();
@@ -97,7 +99,7 @@ public class SocketServerStarter {
                 continue;
             }
             SingleSocketMvcConfig mvcConfig = new SingleSocketMvcConfig(socketMvcConfig, config);
-            SocketServerContext serverContext = new SocketServerContext(this, null, mvcConfig);
+            SocketServerContext serverContext = this.serverContext = new SocketServerContext(this, null, mvcConfig);
             ConfigContext.setConfig(config,mvcConfig); // 将mvc config存储到配置上下文工具类中
             IpConfigType type = config.getType();
             switch (type) {
@@ -129,9 +131,9 @@ public class SocketServerStarter {
                     }
                     // 配置 tcp server
                     TioServerConfig tcpConfig = new TioServerConfig(
-                            "xim-tcp-server:" + config.getPort(), tcpMsgHandler, null);
+                            "socketmvc-tcp-server:" + config.getPort(), tcpMsgHandler, null);
                     // 十分钟没有收发报文则移除连接
-                    tcpConfig.setHeartbeatTimeout(600000);
+                    tcpConfig.setHeartbeatTimeout(600000L);
                     // 设置ssl
                     SocketMvcConfig.SSL tcpSsl = config.getSsl();
                     if (tcpSsl != null) {
@@ -163,7 +165,7 @@ public class SocketServerStarter {
                 ioServer.start();
             }
         }
-        //SocketServer.serverContext = this.serverContext = serverContext;
+        SocketMvcGlobal.serverContext = this.serverContext;
     }
 
 
@@ -178,11 +180,14 @@ public class SocketServerStarter {
                 }
             }
         }
-        //SocketMVC.serverContext = this.serverContext = null;
+        SocketMvcGlobal.serverContext = this.serverContext = null;
     }
 
     public void stop(){
         stop(node -> true);
     }
 
+    public SocketServerContext getServerContext() {
+        return serverContext;
+    }
 }

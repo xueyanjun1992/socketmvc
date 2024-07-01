@@ -13,14 +13,13 @@ import socketmvc.core.filter.IFilter;
 import socketmvc.core.processor.ProcessorMethodHandler;
 import socketmvc.core.processor.annotation.SocketControl;
 import socketmvc.core.processor.bean.Processor;
-
 import java.util.*;
 
 @Configuration
 public class SocketMvcSpringSupportConfig extends BatchIpSocketMvcConfig {
 
     @Autowired
-    private SpringXimProcessorHandler processorHandler;
+    private SpringSocketMvcControlHandler processorHandler;
 
     private Collection<SocketMvcSpringConfig> socketMvcSpringConfigs;
 
@@ -76,13 +75,11 @@ public class SocketMvcSpringSupportConfig extends BatchIpSocketMvcConfig {
 
     public void setProcessorClasses(List<Class<?>> processorClasses) {
         this.processorClasses = processorClasses;
+        this.processorHandler.setProcessorClasses(processorClasses);
     }
 
     @Override
     public ProcessorMethodHandler getProcessorMethodHandler() {
-        if (processorClasses != null){
-            processorHandler.setProcessorClasses(processorClasses);
-        }
         return processorHandler;
     }
 
@@ -107,7 +104,7 @@ public class SocketMvcSpringSupportConfig extends BatchIpSocketMvcConfig {
     }
 
     @Component
-    static class SpringXimProcessorHandler extends ProcessorMethodHandler{
+    static class SpringSocketMvcControlHandler extends ProcessorMethodHandler{
 
         private List<Class<?>> processorClasses;
         @Autowired

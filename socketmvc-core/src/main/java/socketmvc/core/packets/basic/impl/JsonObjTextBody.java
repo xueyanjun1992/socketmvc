@@ -27,7 +27,7 @@ public class JsonObjTextBody implements TextBodyObj, Serializable {
     private static final long serialVersionUID = -2655453456889L;
 
     @JSONField(name = "@h")
-    private JSONObject headers;
+    private JSONObject headers = new JSONObject();
 
     @JSONField(name = "@b")
     private Object body;

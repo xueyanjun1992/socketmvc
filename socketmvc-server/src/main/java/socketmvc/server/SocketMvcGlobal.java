@@ -4,7 +4,7 @@ import socketmvc.server.context.IChannelContext;
 import socketmvc.server.context.IServerContext;
 import socketmvc.core.packets.basic.IPacket;
 
-public class SocketServer {
+public class SocketMvcGlobal {
 
     public static IServerContext serverContext;
 

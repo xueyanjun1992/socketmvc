@@ -14,6 +14,7 @@ public class DefaultSocketMvcConfig implements SocketMvcConfig {
     ProcessorMethodHandler methodHandler;
     ProtocolCodecHandler codecHandler;
     FilterHandler filterHandler;
+    Set<String> scanPackage = new HashSet<>();
 
     @Override
     public IpConfig getIpConfig() {
@@ -27,7 +28,7 @@ public class DefaultSocketMvcConfig implements SocketMvcConfig {
      */
     @Override
     public Set<String> getProcessorScanPackage() {
-        return new HashSet<>();
+        return scanPackage;
     }
 
     /**

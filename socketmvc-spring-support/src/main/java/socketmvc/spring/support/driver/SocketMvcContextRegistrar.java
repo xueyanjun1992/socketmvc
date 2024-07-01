@@ -16,7 +16,6 @@ import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.lang.NonNull;
 import socketmvc.server.SocketServerStarter;
 import socketmvc.spring.support.SocketMvcSpringConfig;
-
 import socketmvc.core.processor.annotation.SocketControl;
 import socketmvc.spring.support.annotation.EnableSocketMvcServer;
 import socketmvc.spring.support.context.SocketChannelSpringWrapper;
@@ -25,6 +24,7 @@ import socketmvc.spring.support.context.SocketServerContextSpringWrapper;
 import java.util.*;
 
 public class SocketMvcContextRegistrar implements ImportBeanDefinitionRegistrar, ResourceLoaderAware, ApplicationListener<ContextRefreshedEvent> {
+
     private ResourceLoader resourceLoader;
 
     @Override
@@ -157,13 +157,15 @@ public class SocketMvcContextRegistrar implements ImportBeanDefinitionRegistrar,
         }
 
         try {
+            // 启动服务
             SocketServerStarter socketServerStarter = new SocketServerStarter(config);
             socketServerStarter.start();
 
+            // 包装socket server上下文给spring使用
             SocketServerContextSpringWrapper serverContextSpringWrapper = applicationContext.getBean(SocketServerContextSpringWrapper.class);
-           // serverContextSpringWrapper.setTarget(imServer.getServerContext());
+            serverContextSpringWrapper.setTarget(socketServerStarter.getServerContext());
         } catch (Exception e) {
-            throw new RuntimeException("SocketMvc start fail ===>",e);
+            throw new RuntimeException("SocketMvcServer start fail ===>",e);
         }
     }
 

@@ -38,6 +38,14 @@ public class WsMsgHandler {
         ConfigContext.setConfig(this.mvcConfig);
     }
 
+    public PacketHandler getPacketHandler() {
+        return packetHandler;
+    }
+
+    public SocketCliSession getSession() {
+        return session;
+    }
+
     public void setSession(SocketCliSession session) {
         this.session = session;
     }

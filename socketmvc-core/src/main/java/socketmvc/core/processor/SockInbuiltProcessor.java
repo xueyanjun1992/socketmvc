@@ -5,8 +5,11 @@ import socketmvc.core.packets.SocketClosePacket;
 import socketmvc.core.packets.WsHandshakePacket;
 import socketmvc.core.packets.basic.IPacket;
 import socketmvc.core.packets.basic.JsonBasicPacket;
+import socketmvc.core.processor.annotation.SocketBody;
 import socketmvc.core.processor.annotation.SocketCommand;
 import socketmvc.core.processor.annotation.SocketControl;
+
+import java.util.Map;
 
 @SocketControl("/@")
 public class SockInbuiltProcessor {

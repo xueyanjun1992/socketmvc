@@ -1,5 +1,8 @@
 package socketmvc.server;//import socketmvc.core.ImServer;
 import socketmvc.core.config.DefaultSocketMvcConfig;
+
+import java.util.Set;
+
 public class Bootstrap {
 
     /**
@@ -10,6 +13,8 @@ public class Bootstrap {
 
 //
         DefaultSocketMvcConfig defaultXimConfig = new DefaultSocketMvcConfig();
+        Set<String> processorScanPackage = defaultXimConfig.getProcessorScanPackage();
+        processorScanPackage.add("socketmvc.server.processor");
         SocketServerStarter socketServerStarter = new SocketServerStarter(defaultXimConfig);
         socketServerStarter.start();
 
