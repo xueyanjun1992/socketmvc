@@ -19,6 +19,7 @@ public class DefRetSockFileCollectionValOptimizer extends ProcessorMethodReturn.
         String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
         textBody.setResponseKey(callback);
+        textBody.setResponse(true);
 
         Collection<SockFile> files = (Collection<SockFile>) returnVal;
 

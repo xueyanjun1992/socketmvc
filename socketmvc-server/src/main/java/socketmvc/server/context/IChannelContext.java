@@ -3,6 +3,8 @@ package socketmvc.server.context;
 import socketmvc.core.context.IContext;
 import socketmvc.core.packets.basic.IPacket;
 
+import java.util.concurrent.Future;
+
 public interface IChannelContext extends IContext {
     /**
      * 将数据包发送到绑定user的context
@@ -11,6 +13,14 @@ public interface IChannelContext extends IContext {
      * @return 发送是否成功
      */
     boolean sendToUser(String user, IPacket packet);
+
+    /**
+     * 将数据包发送到绑定user的context,并等待响应结果
+     * @param user user
+     * @param packet 数据包
+     * @return 等待结果
+     */
+    Future<IPacket> sendToUserSync(String user, IPacket packet);
 
     /**
      * 将数据包发送到绑定group的context
@@ -43,6 +53,11 @@ public interface IChannelContext extends IContext {
      */
     void unbindGroup(String group);
 
+    /**
+     * 获取用户是否在线
+     * @param user 用户标识
+     * @return true代表在线
+     */
     boolean getUserIsOnline(String user);
 
     /**

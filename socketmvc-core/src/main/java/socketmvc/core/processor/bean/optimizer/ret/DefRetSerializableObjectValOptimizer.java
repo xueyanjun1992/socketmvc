@@ -12,6 +12,7 @@ public class DefRetSerializableObjectValOptimizer extends ProcessorMethodReturn.
         String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
         textBody.setResponseKey(callback);
+        textBody.setResponse(true);
         textBody.setBody(returnVal);
         return new JsonSimplePacket(textBody);
     }

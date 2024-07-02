@@ -17,6 +17,7 @@ public class DefRetSockFileArrValOptimizer extends ProcessorMethodReturn.ValOpti
         String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
         textBody.setResponseKey(callback);
+        textBody.setResponse(true);
 
         SockFile[] files = (SockFile[]) returnVal;
         List<SockFile> sockFiles = Arrays.asList(files);

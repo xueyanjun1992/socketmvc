@@ -1,6 +1,6 @@
 package socketmvc.core.packets.biz;
 
-import socketmvc.core.packets.ImPacketStaticFactory;
+import socketmvc.core.packets.PacketStaticFactory;
 import socketmvc.core.packets.basic.IPacket;
 import socketmvc.core.packets.basic.JsonBasicPacket;
 
@@ -36,7 +36,7 @@ public class TextMessage implements IMessage<String>{
 
     @Override
     public IPacket toPacket(String cmd) {
-        JsonBasicPacket packet = ImPacketStaticFactory.createSimplePacket(this);
+        JsonBasicPacket packet = PacketStaticFactory.createSimplePacket(this);
         packet.setCommand(cmd);
         return packet;
     }

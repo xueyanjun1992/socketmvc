@@ -1,6 +1,6 @@
 package socketmvc.server.processor;
 
-import socketmvc.core.packets.ImPacketStaticFactory;
+import socketmvc.core.packets.PacketStaticFactory;
 import socketmvc.core.packets.basic.IPacket;
 import socketmvc.core.packets.basic.JsonBasicPacket;
 import socketmvc.core.packets.biz.SockFile;
@@ -19,12 +19,13 @@ public interface IBaseProcessor {
         IPacket packet = context.getPacket();
         if (packet != null){
             response.setResponseKey(packet.getResponseKey());
+            response.setResponsePkt(true);
         }
         context.send(response);
     }
 
     default void response(Object simpleParam) {
-        JsonBasicPacket response = ImPacketStaticFactory.createSimplePacket(simpleParam);
+        JsonBasicPacket response = PacketStaticFactory.createSimplePacket(simpleParam);
         responsePacket(response);
     }
 
@@ -33,19 +34,19 @@ public interface IBaseProcessor {
     }
 
     default void sendToUser(String user, Object simpleParam) {
-        iContext.sendToUser(user, (ImPacketStaticFactory.createSimplePacket(simpleParam)));
+        iContext.sendToUser(user, (PacketStaticFactory.createSimplePacket(simpleParam)));
     }
 
     default void sendToUser(String user, Object simpleParam, File file) {
-        iContext.sendToUser(user, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
+        iContext.sendToUser(user, (PacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 
     default void sendToUser(String user, Object simpleParam, SockFile file) {
-        iContext.sendToUser(user, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
+        iContext.sendToUser(user, (PacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 
     default void sendToUser(String user, Object simpleParam, SockMultiFile file) {
-        iContext.sendToUser(user, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
+        iContext.sendToUser(user, (PacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 
     default void sendToGroup(IPacket packet,String group) {
@@ -53,18 +54,18 @@ public interface IBaseProcessor {
     }
 
     default void sendToGroup(String group, Object simpleParam) {
-        iContext.sendToGroup(group, (ImPacketStaticFactory.createSimplePacket(simpleParam)));
+        iContext.sendToGroup(group, (PacketStaticFactory.createSimplePacket(simpleParam)));
     }
 
     default void sendToGroup(String group, Object simpleParam, File file) {
-        iContext.sendToGroup(group, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
+        iContext.sendToGroup(group, (PacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 
     default void sendToGroup(String group, Object simpleParam, SockFile file) {
-        iContext.sendToGroup(group, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
+        iContext.sendToGroup(group, (PacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 
     default void sendToGroup(String group, Object simpleParam, SockMultiFile file) {
-        iContext.sendToGroup(group, (ImPacketStaticFactory.createBinPacket(simpleParam, file)));
+        iContext.sendToGroup(group, (PacketStaticFactory.createBinPacket(simpleParam, file)));
     }
 }

@@ -8,6 +8,7 @@ import org.tio.utils.lock.SetWithLock;
 import socketmvc.core.config.IpConfigType;
 import socketmvc.core.config.SocketMvcConfig;
 import socketmvc.core.packets.IOPacket;
+import socketmvc.core.packets.ResponseFuture;
 import socketmvc.core.util.StringUtils;
 import socketmvc.core.packets.basic.IPacket;
 
@@ -103,6 +104,19 @@ public class SocketChannel implements IChannelContext {
     }
 
     /**
+     * 发送数据包到当前context,并等待响应结果
+     *
+     * @param packet 数据包
+     * @return 等待结果
+     */
+    @Override
+    public ResponseFuture sendSync(IPacket packet) {
+        ResponseFuture responseFuture = (ResponseFuture) IChannelContext.super.createResponseFuture(packet);
+        this.send(packet);
+        return responseFuture;
+    }
+
+    /**
      * 将数据包发送到绑定user的context
      * @param user user
      * @param packet 数据包
@@ -111,6 +125,20 @@ public class SocketChannel implements IChannelContext {
     @Override
     public boolean sendToUser(String user, IPacket packet){
        return Tio.sendToUser(getIoConfig(),user,wrapPacket(packet));
+    }
+
+    /**
+     * 将数据包发送到绑定user的context,并等待响应结果
+     *
+     * @param user   user
+     * @param packet 数据包
+     * @return 等待结果
+     */
+    @Override
+    public ResponseFuture sendToUserSync(String user, IPacket packet) {
+        ResponseFuture responseFuture = (ResponseFuture) IChannelContext.super.createResponseFuture(packet);
+        this.sendToUser(user,packet);
+        return responseFuture;
     }
 
     /**

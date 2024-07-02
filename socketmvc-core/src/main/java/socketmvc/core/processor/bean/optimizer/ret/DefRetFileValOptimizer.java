@@ -15,6 +15,7 @@ public class DefRetFileValOptimizer extends ProcessorMethodReturn.ValOptimizer {
         String callback = packet.getResponseKey();
         JsonObjTextBody textBody = new JsonObjTextBody();
         textBody.setResponseKey(callback);
+        textBody.setResponse(true);
         SockFile sockFile = new SockFile((File) returnVal);
         return new JsonBinPacket(textBody , sockFile);
     }

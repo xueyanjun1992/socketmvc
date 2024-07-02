@@ -9,6 +9,7 @@ public class DefRetPacketValOptimizer extends ProcessorMethodReturn.ValOptimizer
     public IPacket value(IContext context, IPacket packet, Object returnVal) {
         IPacket returnPacket = (IPacket) returnVal;
         returnPacket.setResponseKey(packet.getResponseKey());
+        returnPacket.setResponsePkt(true);
         return returnPacket;
     }
 }

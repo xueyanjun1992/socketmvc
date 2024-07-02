@@ -1,15 +1,11 @@
 package socketmvc.server.processor;
 
-import socketmvc.core.packets.ImPacketStaticFactory;
-import socketmvc.core.packets.basic.JsonBasicPacket;
-import socketmvc.core.packets.biz.SockFile;
 import socketmvc.core.packets.biz.SockMultiFile;
 import socketmvc.core.processor.annotation.*;
 import socketmvc.server.context.SocketChannel;
 import java.io.File;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @SocketControl
 public class DemoProcessor implements IBaseProcessor {
@@ -60,6 +56,13 @@ public class DemoProcessor implements IBaseProcessor {
     @SocketCommand("/chat/sendImg")
     public SockMultiFile sendImg(SockMultiFile file){
         return file;
+    }
+
+    // 测试 ResponseFuture
+    @SocketCommand("/testSync")
+    public String testSync(SocketChannel context) throws InterruptedException {
+        Thread.sleep(5000);
+        return "非常完美的返回";
     }
 
 //    @SocketCommand(value = "/login",root = true)

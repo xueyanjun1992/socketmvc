@@ -19,6 +19,7 @@ public class ErrorPacket extends JsonSimplePacket {
         textBody.setCommand("/@error-response");
         textBody.setBody(err);
         textBody.setResponseKey(responseKey);
+        textBody.setResponse(true);
         this.textBody = textBody;
     }
 

@@ -2,6 +2,8 @@ package socketmvc.server.context;
 
 import org.tio.core.ChannelContext;
 import org.tio.core.TioConfig;
+import socketmvc.core.config.SocketMvcConfig;
+import socketmvc.core.packets.ResponseFuture;
 import socketmvc.core.packets.basic.IPacket;
 
 public class SocketChannelThreadWrapper extends SocketChannel {
@@ -139,5 +141,48 @@ public class SocketChannelThreadWrapper extends SocketChannel {
     @Override
     public ChannelContext getTarget() {
         return getContext().getTarget();
+    }
+
+    /**
+     * 将数据包发送到绑定user的context,并等待响应结果
+     *
+     * @param user   user
+     * @param packet 数据包
+     * @return 等待结果
+     */
+    @Override
+    public ResponseFuture sendToUserSync(String user, IPacket packet) {
+        return getContext().sendToUserSync(user,packet);
+    }
+
+    /**
+     * 发送数据包到当前context,并等待响应结果
+     *
+     * @param packet 数据包
+     * @return 等待结果
+     */
+    @Override
+    public ResponseFuture sendSync(IPacket packet) {
+        return getContext().sendSync(packet);
+    }
+
+    /**
+     * 获取客户端host信息
+     *
+     * @return 客户端host信息
+     */
+    @Override
+    public SocketMvcConfig.IpConfig getClientConnInfo() {
+        return getContext().getClientConnInfo();
+    }
+
+    /**
+     * 获取服务端host信息
+     *
+     * @return 服务端host信息
+     */
+    @Override
+    public SocketMvcConfig.IpConfig getServerConnInfo() {
+        return getContext().getServerConnInfo();
     }
 }

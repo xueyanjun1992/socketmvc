@@ -1,7 +1,12 @@
 package socketmvc.core.context;
 
 import socketmvc.core.config.SocketMvcConfig;
+import socketmvc.core.packets.ResponseFuture;
 import socketmvc.core.packets.basic.IPacket;
+import socketmvc.core.util.StringUtils;
+
+import java.util.UUID;
+import java.util.concurrent.Future;
 
 public interface IContext {
 
@@ -48,6 +53,13 @@ public interface IContext {
 
 
     /**
+     * 发送数据包到当前context,并等待响应结果
+     * @param packet 数据包
+     * @return 等待结果
+     */
+    Future<IPacket> sendSync(IPacket packet);
+
+    /**
      * 关闭当前context
      * 注意：关闭意味着彻底抛弃链接，关闭后就不能再发送消息了
      */
@@ -64,4 +76,15 @@ public interface IContext {
      * @return 服务端host信息
      */
     SocketMvcConfig.IpConfig getServerConnInfo();
+
+    default Future<IPacket> createResponseFuture(IPacket packet){
+        String responseKey = packet.getResponseKey();
+        if (StringUtils.isEmpty(responseKey)){
+            responseKey = UUID.randomUUID().toString().replace("-","");
+            packet.setResponseKey(responseKey);
+        }
+        ResponseFuture responseFuture = new ResponseFuture(responseKey);
+        ResponseFuture.submit(responseFuture);
+        return responseFuture;
+    }
 }

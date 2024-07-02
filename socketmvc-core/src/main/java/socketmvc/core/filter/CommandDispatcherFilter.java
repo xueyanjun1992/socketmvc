@@ -7,6 +7,7 @@ import socketmvc.core.context.IContext;
 import socketmvc.core.exception.ProcessorExecException;
 import socketmvc.core.exception.UnknownException;
 import socketmvc.core.exception.SocketMvcBaseException;
+import socketmvc.core.packets.ResponseFuture;
 import socketmvc.core.packets.basic.IFilePacket;
 import socketmvc.core.packets.basic.IMultiFilePacket;
 import socketmvc.core.packets.basic.IPacket;
@@ -34,8 +35,15 @@ public class CommandDispatcherFilter extends AbstractFilter {
 
     @Override
     public void doFilter(IContext context, Object other, IFilterChain filterChain) {
-
         IPacket packet = context.getPacket();
+
+        // 同一次请求的响应回复包
+        boolean responsePkt = packet.isResponsePkt();
+        if (responsePkt){
+            ResponseFuture.finish(packet);
+            return;
+        }
+
         ProcessorMethod processorMethod = obtainProcessorMethod(context,packet);
 
         if (processorMethod != null) {

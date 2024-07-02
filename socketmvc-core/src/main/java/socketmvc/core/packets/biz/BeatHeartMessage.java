@@ -1,6 +1,6 @@
 package socketmvc.core.packets.biz;
 
-import socketmvc.core.packets.ImPacketStaticFactory;
+import socketmvc.core.packets.PacketStaticFactory;
 import socketmvc.core.packets.basic.JsonBasicPacket;
 import socketmvc.core.packets.basic.IPacket;
 
@@ -36,7 +36,7 @@ public class BeatHeartMessage implements IMessage<Byte> {
 
     @Override
     public IPacket toPacket(String cmd) {
-        JsonBasicPacket packet = ImPacketStaticFactory.createSimplePacket(this);
+        JsonBasicPacket packet = PacketStaticFactory.createSimplePacket(this);
         packet.setCommand(cmd);
         return packet;
     }

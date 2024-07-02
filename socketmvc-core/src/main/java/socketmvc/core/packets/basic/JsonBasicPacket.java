@@ -110,6 +110,33 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
     }
 
     /**
+     * 获取本包是否是客户端回复过来的回调包
+     *
+     * @return true代表是回复包
+     */
+    @Override
+    public boolean isResponsePkt() {
+        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        if (textBodyAsJSON != null){
+            return textBodyAsJSON.isResponse();
+        }
+        return false;
+    }
+
+    /**
+     * 设置本包是回复包
+     *
+     * @param isResponsePkt true代表是回复包
+     */
+    @Override
+    public void setResponsePkt(boolean isResponsePkt) {
+        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        if (textBodyAsJSON != null){
+            textBodyAsJSON.setResponse(isResponsePkt);
+        }
+    }
+
+    /**
      * 设置属性
      *
      * @param key k

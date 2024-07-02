@@ -78,7 +78,15 @@ public class JsonObjTextBody implements TextBodyObj, Serializable {
 
     public void setResponseKey(String callName){
         setHeader(IPacket.RESPONSE_KEY,callName);
-        setHeader(IPacket.IS_RESPONSE_KEY,1);
+    }
+
+    @JSONField(serialize = false)
+    public boolean isResponse(){
+        return "1".equals(getHeader(IPacket.IS_RESPONSE_KEY));
+    }
+
+    public void setResponse(boolean isResponse){
+        setHeader(IPacket.IS_RESPONSE_KEY,isResponse ? 1 : 0);
     }
 
     @Override

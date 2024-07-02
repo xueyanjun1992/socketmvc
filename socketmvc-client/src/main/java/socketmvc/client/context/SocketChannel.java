@@ -3,11 +3,10 @@ package socketmvc.client.context;
 import socketmvc.client.session.SocketCliSession;
 import socketmvc.core.config.SocketMvcConfig;
 import socketmvc.core.context.IContext;
-import socketmvc.core.packets.IOPacket;
+import socketmvc.core.packets.ResponseFuture;
 import socketmvc.core.packets.basic.IPacket;
 import socketmvc.core.util.PacketHandler;
 import socketmvc.core.util.StringUtils;
-
 import java.util.HashMap;
 import java.util.Map;
 
@@ -99,6 +98,19 @@ public class SocketChannel implements IContext {
     @Override
     public void send(IPacket packet) {
         target.send(packetHandler.toByteBuffer(wrapPacket(packet)));
+    }
+
+    /**
+     * 发送数据包到当前context,并等待响应结果
+     *
+     * @param packet 数据包
+     * @return 等待结果
+     */
+    @Override
+    public ResponseFuture sendSync(IPacket packet) {
+        ResponseFuture responseFuture = (ResponseFuture) IContext.super.createResponseFuture(packet);
+        this.send(packet);
+        return responseFuture;
     }
 
     /**
