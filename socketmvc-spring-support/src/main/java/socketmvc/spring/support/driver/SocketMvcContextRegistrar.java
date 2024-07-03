@@ -1,38 +1,44 @@
 package socketmvc.spring.support.driver;
 
-import org.springframework.beans.factory.config.BeanDefinitionHolder;
-import org.springframework.beans.factory.support.BeanDefinitionRegistry;
-import org.springframework.beans.factory.support.GenericBeanDefinition;
+import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
+import org.springframework.beans.factory.support.*;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationListener;
+import org.springframework.context.EnvironmentAware;
 import org.springframework.context.ResourceLoaderAware;
-import org.springframework.context.annotation.AnnotationBeanNameGenerator;
+import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
 import org.springframework.context.annotation.ImportBeanDefinitionRegistrar;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.core.annotation.AnnotationAttributes;
+import org.springframework.core.env.Environment;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.core.type.AnnotationMetadata;
-import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.lang.NonNull;
 import socketmvc.server.SocketServerStarter;
 import socketmvc.spring.support.SocketMvcSpringConfig;
-import socketmvc.core.processor.annotation.SocketControl;
 import socketmvc.spring.support.annotation.EnableSocketMvcServer;
 import socketmvc.spring.support.context.SocketChannelSpringWrapper;
 import socketmvc.spring.support.context.SocketServerContextSpringWrapper;
 
 import java.util.*;
 
-public class SocketMvcContextRegistrar implements ImportBeanDefinitionRegistrar, ResourceLoaderAware, ApplicationListener<ContextRefreshedEvent> {
+public class SocketMvcContextRegistrar implements ImportBeanDefinitionRegistrar, ResourceLoaderAware, EnvironmentAware, ApplicationListener<ContextRefreshedEvent> {
 
     private ResourceLoader resourceLoader;
+
+    private Environment environment;
 
     @Override
     public void setResourceLoader(ResourceLoader resourceLoader) {
         this.resourceLoader = resourceLoader;
     }
 
-    static Set<BeanDefinitionHolder> beanDefinitionHolders;
+    @Override
+    public void setEnvironment(Environment environment) {
+        this.environment = environment;
+    }
+
+    static Set<GenericBeanDefinition> beanDefinitionHolders;
 
     static Collection<SocketMvcSpringConfig> socketMvcSpringConfigs;
 
@@ -118,14 +124,30 @@ public class SocketMvcContextRegistrar implements ImportBeanDefinitionRegistrar,
         scans = new LinkedHashSet<>(processorScans.length + 1);
         scans.add("socketmvc.core.processor");
         scans.addAll(Arrays.asList(processorScans));
-        SocketMvcProcessorBeanDefinitionScanner scanner = new SocketMvcProcessorBeanDefinitionScanner(beanDefinitionRegistry);
-        scanner.addIncludeFilter(new AnnotationTypeFilter(SocketControl.class));
-        scanner.setBeanNameGenerator(new AnnotationBeanNameGenerator());
+        SocketMvcProcessorBeanDefinitionScanner scanner = new SocketMvcProcessorBeanDefinitionScanner(
+                beanDefinitionRegistry,environment,resourceLoader);
         scanner.scan(scans.toArray(new String[0]));
 
         beanDefinitionHolders = scanner.getBeanDefinitionHolders();
     }
 
+    /**
+     * 创建扫描器
+     */
+    protected ClassPathScanningCandidateComponentProvider getScanner() {
+        return new ClassPathScanningCandidateComponentProvider(false, environment) {
+            @Override
+            protected boolean isCandidateComponent(AnnotatedBeanDefinition beanDefinition) {
+                boolean isCandidate = false;
+                if (beanDefinition.getMetadata().isIndependent()) {
+                    if (!beanDefinition.getMetadata().isAnnotation()) {
+                        isCandidate = true;
+                    }
+                }
+                return isCandidate;
+            }
+        };
+    }
 
     @Override
     public void onApplicationEvent(ContextRefreshedEvent contextRefreshedEvent) {
@@ -143,15 +165,9 @@ public class SocketMvcContextRegistrar implements ImportBeanDefinitionRegistrar,
         // 从spring的扫描结果中获取到扫描到的class传递给 SocketMvcConfig
         if (beanDefinitionHolders != null){
             List<Class<?>> processorClasses = new ArrayList<>(beanDefinitionHolders.size());
-            for (BeanDefinitionHolder beanDefinitionHolder : beanDefinitionHolders) {
-                String beanClassName = beanDefinitionHolder.getBeanDefinition().getBeanClassName();
-                Class<?> aClass;
-                try {
-                    aClass = Class.forName(beanClassName, false, this.getClass().getClassLoader());
-                    processorClasses.add(aClass);
-                } catch (ClassNotFoundException e) {
-                    throw new RuntimeException(e);
-                }
+            for (GenericBeanDefinition beanDefinitionHolder : beanDefinitionHolders) {
+                Class<?> aClass = beanDefinitionHolder.getBeanClass();
+                processorClasses.add(aClass);
             }
             config.setProcessorClasses(processorClasses);
         }
