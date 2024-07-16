@@ -8,7 +8,6 @@ import socketmvc.core.packets.basic.JsonBasicPacket;
 import socketmvc.core.packets.basic.Protocol;
 import socketmvc.core.packets.biz.SockFile;
 import socketmvc.core.packets.biz.SockMultiFile;
-
 import java.io.Serial;
 import java.io.Serializable;
 import java.nio.ByteBuffer;
@@ -22,7 +21,7 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
     private static final long serialVersionUID = -8655453456889L;
 
     // 规定当该key取值是 0的时候代表是单文件上传，1的时候代表多文件上传
-    final static String FILE_TYPE_KEY = "@file-up-type";
+    final static String FILE_TYPE_KEY = "@file-type";
 
     protected SockFile file;
     protected SockMultiFile multiFile;
@@ -36,27 +35,47 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
         this.textBody = textBody;
         int totalLen = files.getTotalSizeOfFiles(null);
         ByteBuffer buffer = ByteBuffer.allocate(totalLen);
-        JSONArray filenames = new JSONArray();
+        JSONArray fileNames = new JSONArray();
         JSONArray fileLengths = new JSONArray();
+        JSONArray fileParts = new JSONArray();
         for (SockFile sockFile : files) {
-            filenames.add(sockFile.getFileName());
+            fileNames.add(sockFile.getFileName());
             fileLengths.add(sockFile.getSize());
+            JSONObject part = new JSONObject();
+            part.put("part",sockFile.isPart());
+            if (sockFile.isPart()){
+                part.put("total",sockFile.getTotalLength());
+                part.put("start",sockFile.getStartIndex());
+                part.put("end",sockFile.getEndIndex());
+            }
+            fileParts.add(part);
             buffer.put(sockFile.getBytes());
         }
         this.binBody = buffer.array();
         this.multiFile = files;
 
-        this.getTextBodyAsObj().setHeader(MULTI_FILENAMES_KEY, filenames);
-        this.getTextBodyAsObj().setHeader(MULTI_FILE_LENS_KEY, fileLengths);
-        this.getTextBodyAsObj().setHeader(FILE_TYPE_KEY, 1);
+        JsonObjTextBody textBodyAsObj = this.getTextBodyAsObj();
+        textBodyAsObj.setHeader(MULTI_FILENAMES_KEY, fileNames);
+        textBodyAsObj.setHeader(MULTI_FILE_LENS_KEY, fileLengths);
+        textBodyAsObj.setHeader(MULTI_FILE_PARTS_KEY, fileParts);
+        textBodyAsObj.setHeader(FILE_TYPE_KEY, 1);
     }
 
     public JsonBinPacket(JsonObjTextBody textBody, SockFile file) {
         this.textBody = textBody;
         this.file = file;
         this.binBody = file.getBytes();
-        this.getTextBodyAsObj().setHeader(FILENAME_KEY, file.getFileName());
-        this.getTextBodyAsObj().setHeader(FILE_TYPE_KEY, 0);
+        JsonObjTextBody textBodyAsObj = this.getTextBodyAsObj();
+        textBodyAsObj.setHeader(FILENAME_KEY, file.getFileName());
+        textBodyAsObj.setHeader(FILE_TYPE_KEY, 0);
+        if (file.isPart()){
+            JSONObject part = new JSONObject();
+            part.put("part",file.isPart());
+            part.put("total",file.getTotalLength());
+            part.put("start",file.getStartIndex());
+            part.put("end",file.getEndIndex());
+            textBodyAsObj.setHeader(FILE_PART_KEY, part);
+        }
     }
 
 
@@ -74,25 +93,22 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
     @Override
     public SockFile getFile() {
         JSONObject headers = this.getTextBodyAsObj().getHeaders();
-        Integer uploadType = headers.getInteger(FILE_TYPE_KEY);
-        if (uploadType == null){
+        Integer fileType = headers.getInteger(FILE_TYPE_KEY);
+        if (fileType == null){
             return file;
         }
-        if (uploadType ==0){
-            //  0代表按照单文件解析方式取二进制内容解析成文件
+        if (fileType == 0){
+            //  0 代表按照单文件解析方式取二进制内容解析成文件
             if (file != null){
                 return file;
             }
             byte[] binBody = getFileBinary();
             if (binBody != null && binBody.length > 0){
                 file = new SockFile(binBody, getFilename());
-                int partTotalNumber = getPartTotalNumber();
-                if (partTotalNumber > 1) {
-                    file.setPart(true);
-                    file.setPartTotalNumber(partTotalNumber);
-                    file.setPartNumber(getPartNumber());
-                    file.setPartStartIndex(getPartStartIndex());
-                    file.setPartEndIndex(getPartEndIndex());
+                // 获取文件的零件标识,如果是零件则恢复零件的一些必要属性
+                JSONObject part = headers.getJSONObject(FILE_PART_KEY);
+                if (part != null && part.getBooleanValue("part")){
+                    file.part(part.getInteger("total"),part.getInteger("start"),part.getInteger("end"));
                 }
             }
         }else {
@@ -120,22 +136,30 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
     public SockMultiFile getMultiFile() {
         if (multiFile == null) {
             JSONObject headers = this.getTextBodyAsObj().getHeaders();
-            JSONArray filenames = headers.getObject(MULTI_FILENAMES_KEY,JSONArray.class);
-            JSONArray fileLengths = headers.getObject(MULTI_FILE_LENS_KEY,JSONArray.class);
-            if (filenames == null || filenames.isEmpty()) {
+            JSONArray fileNames = headers.getJSONArray(MULTI_FILENAMES_KEY);
+            if (fileNames == null || fileNames.isEmpty()) {
                 return null;
             }
             byte[] binBody = this.getBinBodyAsBytes();
             if (binBody == null || binBody.length ==0){
                 return null;
             }
+            JSONArray fileLengths = headers.getJSONArray(MULTI_FILE_LENS_KEY);
+            JSONArray fileParts = headers.getJSONArray(MULTI_FILE_PARTS_KEY);
+
             int pos = 0;
             List<SockFile> files = new ArrayList<>();
             for (int i = 0; i < fileLengths.size(); i++) {
+                String name = fileNames.getString(i);
                 Integer len = fileLengths.getInteger(i);
+                JSONObject part = fileParts.getJSONObject(i);
                 byte[] fileBytes = new byte[len];
                 System.arraycopy(binBody, pos, fileBytes, 0, len);
-                files.add(new SockFile(fileBytes, filenames.getString(i)));
+                SockFile sockFile = new SockFile(fileBytes, name);
+                if (part.getBooleanValue("part")){
+                    sockFile.part(part.getInteger("total"),part.getInteger("start"),part.getInteger("end"));
+                }
+                files.add(sockFile);
                 pos = pos + len ;
             }
             multiFile = new SockMultiFile(files);

@@ -21,6 +21,7 @@ public class WsClient {
     private static final Logger log = LoggerFactory.getLogger(WsClient.class);
 
     protected SocketMvcConfig mvcConfig;
+    protected WsIoClient client;
     protected SocketChannel globalSocketChannel;
 
     public WsClient(SocketMvcConfig mvcConfig) {
@@ -62,10 +63,14 @@ public class WsClient {
             throw new RuntimeException(e);
         }
 
-        WsIoClient client = getWebSocketClient(ipConfig);
-        globalSocketChannel = new SocketChannel(client.getWsMsgHandler().getSession(),  client.getWsMsgHandler().getPacketHandler());
+        client = getWebSocketClient(ipConfig);
+        globalSocketChannel = new SocketChannel(client.getWsMsgHandler().getSession(), client.getWsMsgHandler().getPacketHandler());
         // 连接到服务器
         client.connect();
+    }
+
+    public void reconnect() {
+        client.reconnect();
     }
 
     private WsIoClient getWebSocketClient(SocketMvcConfig.IpConfig ipConfig) throws Exception {
@@ -102,47 +107,63 @@ public class WsClient {
             public void close() {
                 client.close();
             }
+
+            /**
+             * 获取本地socket进程的端口号
+             * @return 端口号
+             */
+            @Override
+            public int getPort() {
+                return client.getPort();
+            }
         });
         return client;
     }
 
     public static class WsIoClient{
 
+        private final String serverUrl;
         private final WsMsgHandler wsMsgHandler;
-        private final org.tio.websocket.client.WsClient client;
+        private org.tio.websocket.client.WsClient client;
 
         public WsIoClient(String serverUrl, WsMsgHandler wsMsgHandler) throws Exception {
-            client = org.tio.websocket.client.WsClient.create(
-                serverUrl,
-                new WsClientConfig(
-                    e -> wsMsgHandler.onOpen((short) 101,"Switching Protocols"),
-                    e -> {
-                        WsPacket data = e.data;
-                        Opcode wsOpcode = data.getWsOpcode();
-                        if (wsOpcode == Opcode.BINARY){
-                            wsMsgHandler.onMessage(ByteBuffer.wrap(data.getBody()));
-                        } else if (wsOpcode == Opcode.TEXT) {
-                            wsMsgHandler.onMessage(data.getWsBodyText());
-                        }
-                    },
-                    e -> {
-                        try {
-                            wsMsgHandler.onClose(e.code, e.reason, e.wasClean);
-                        }catch (Exception ex){
-                            wsMsgHandler.onError(ex);
-                        }
-                    },
-                    e -> wsMsgHandler.onError(new RuntimeException(e.msg)),
-                    e-> {
-                        if (e instanceof Exception){
-                            wsMsgHandler.onError((Exception) e);
-                        }else {
-                            wsMsgHandler.onError(new RuntimeException(e));
-                        }
-                    }
-                )
-            );
+            this.serverUrl = serverUrl;
             this.wsMsgHandler = wsMsgHandler;
+            this.createTioWsClient(this.serverUrl,this.wsMsgHandler);
+        }
+
+        private void createTioWsClient(String serverUrl, WsMsgHandler wsMsgHandler) throws Exception {
+            client = org.tio.websocket.client.WsClient.create(
+                    serverUrl,
+                    new WsClientConfig(
+                            e -> wsMsgHandler.onOpen((short) 101,"Switching Protocols"),
+                            e -> {
+                                WsPacket data = e.data;
+                                Opcode wsOpcode = data.getWsOpcode();
+                                if (wsOpcode == Opcode.BINARY){
+                                    wsMsgHandler.onMessage(ByteBuffer.wrap(data.getBody()));
+                                } else if (wsOpcode == Opcode.TEXT) {
+                                    wsMsgHandler.onMessage(data.getWsBodyText());
+                                }
+                            },
+                            e -> {
+                                try {
+                                    wsMsgHandler.onClose(e.code, e.reason, e.wasClean);
+                                }catch (Exception ex){
+                                    wsMsgHandler.onError(ex);
+                                }
+                            },
+                            e -> wsMsgHandler.onError(new RuntimeException(e.msg)),
+                            e-> {
+                                if (e instanceof Exception){
+                                    wsMsgHandler.onError((Exception) e);
+                                }else {
+                                    wsMsgHandler.onError(new RuntimeException(e));
+                                }
+                            }
+                    )
+            );
+            client.getTioClient().getTioClientConfig().setReadBufferSize(40960);
         }
 
         public void send(String msg) {
@@ -159,7 +180,13 @@ public class WsClient {
 
         public void reconnect() {
             try {
+                if (client == null){
+                    createTioWsClient(this.serverUrl,this.wsMsgHandler);
+                    client.connect();
+                    return;
+                }
                 client.close();
+                createTioWsClient(this.serverUrl,this.wsMsgHandler);
                 client.connect();
             } catch (Exception e) {
                 throw new RuntimeException(e);
@@ -177,6 +204,13 @@ public class WsClient {
 
         public void close() {
             client.close();
+        }
+
+        public int getPort(){
+            if (client != null){
+                return client.getClientChannelContext().getClientNode().getPort();
+            }
+            return 0;
         }
 
         public WsMsgHandler getWsMsgHandler() {

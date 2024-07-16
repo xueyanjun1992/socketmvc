@@ -16,6 +16,7 @@ public class DefMvcConfig implements SocketMvcConfig {
     private ProtocolCodecHandler codecHandler;
     private FilterHandler filterHandler;
     private IpConfig ipConfig;
+    Set<String> scanPackage;
 
     public DefMvcConfig() {
        this(null);
@@ -25,6 +26,7 @@ public class DefMvcConfig implements SocketMvcConfig {
         this.methodHandler = new ProcessorMethodHandler();
         this.codecHandler =  new ProtocolCodecHandler();
         this.filterHandler = new FilterHandler();
+        this.scanPackage = new HashSet<>();
         this.ipConfig = ipConfig;
     }
 
@@ -40,7 +42,7 @@ public class DefMvcConfig implements SocketMvcConfig {
      */
     @Override
     public Set<String> getProcessorScanPackage() {
-        return new HashSet<>();
+        return scanPackage;
     }
 
     /**

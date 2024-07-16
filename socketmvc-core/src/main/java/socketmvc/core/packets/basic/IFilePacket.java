@@ -1,5 +1,6 @@
 package socketmvc.core.packets.basic;
 
+import com.alibaba.fastjson.JSONObject;
 import socketmvc.core.packets.biz.SockFile;
 
 import java.util.Map;
@@ -8,14 +9,8 @@ public interface IFilePacket {
 
     /*文件名称标识*/
     String FILENAME_KEY = "@file";
-    /*文件零件总数标识*/
-    String FILE_PART_TOTAL_NUM_KEY = "@file-ptn";
-    /*文件零件当前数标识*/
-    String FILE_PART_NUM_KEY = "@file-pn";
-    /*文件二进制起始索引标识(起始索引和结束索引共同标识了在 packet报文中获取文件的索引区间)*/
-    String FILE_PART_START_INDEX_KEY = "@file-psi";
-    /*文件二进制结束索引标识(起始索引和结束索引共同标识了在 packet报文中获取文件的索引区间)*/
-    String FILE_PART_END_INDEX_KEY = "@file-pse";
+    /*文件零件的标识,是文件零件时此key上存储零件的必要信息例如 {总字节数,起始索引,结束索引}*/
+    String FILE_PART_KEY = "@file-part";
 
     /**
      * 获取文件名
@@ -27,55 +22,22 @@ public interface IFilePacket {
     }
 
     /**
-     * 获取文件数
-     * @return 文件数
-     */
-    default int getPartTotalNumber(){
-        return this.getIntInFileBinaryDesc(FILE_PART_TOTAL_NUM_KEY);
-    }
-
-    default int getPartNumber(){
-        return this.getIntInFileBinaryDesc(FILE_PART_NUM_KEY);
-    }
-
-    default int getPartStartIndex(){
-        return this.getIntInFileBinaryDesc(FILE_PART_START_INDEX_KEY);
-    }
-
-    default int getPartEndIndex(){
-        return this.getIntInFileBinaryDesc(FILE_PART_END_INDEX_KEY);
-    }
-    /**
      * 获取文件
      * @return 文件
      */
     default SockFile getFile(){
         SockFile file = new SockFile(getFileBinary(),getFilename());
-        int partTotalNumber = getPartTotalNumber();
-        if (partTotalNumber > 1){
-            file.setPart(true);
-            file.setPartTotalNumber(partTotalNumber);
-            file.setPartNumber(getPartNumber());
-            file.setPartStartIndex(getPartStartIndex());
-            file.setPartEndIndex(getPartEndIndex());
+        JSONObject part = (JSONObject) this.getFileBinaryDesc().get(FILE_PART_KEY);
+        if (part != null && part.getBooleanValue("part")){
+            file.part(part.getInteger("total"),part.getInteger("start"),part.getInteger("end"));
         }
         return file;
     }
 
-
-    private int getIntInFileBinaryDesc(String key){
-        Map<String,Object> fileBinaryDesc = getFileBinaryDesc();
-        if (fileBinaryDesc != null){
-            Object val = fileBinaryDesc.get(key);
-            if (val != null){
-                return Integer.parseInt(val.toString());
-            }
-        }
-        return 0;
-    }
-
+    // 文件的二进制部分描述信息
     Map<String,Object> getFileBinaryDesc();
 
+    // 文件的二进制内容
     byte[] getFileBinary();
 
 }

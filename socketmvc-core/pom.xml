@@ -77,7 +77,7 @@
             <artifactId>javassist</artifactId>
             <version>3.29.2-GA</version>
             <type>bundle</type>
-            <scope>provided</scope>
+            <!--<scope>provided</scope>-->
         </dependency>
     </dependencies>
 

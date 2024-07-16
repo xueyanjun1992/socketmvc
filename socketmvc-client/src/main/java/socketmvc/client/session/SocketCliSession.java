@@ -37,4 +37,10 @@ public interface SocketCliSession {
      * 关闭与服务端的连接
      */
     void close();
+
+    /**
+     * 获取本地socket进程的端口号
+     * @return 端口号
+     */
+    int getPort();
 }

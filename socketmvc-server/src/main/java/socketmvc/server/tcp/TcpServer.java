@@ -74,9 +74,9 @@ public class TcpServer extends TioServer{
 
         String printStr = """
                 
-                ---
-                    x-im start successfully! server name is %s , listen on %s.  and Thanks tio for your support ;
-                ---
+                --------------------------------------------------------------------------------------------------------
+                    socketmvc server start successfully! server name is %s , listen on %s.
+                --------------------------------------------------------------------------------------------------------
                 """.formatted(this.tioServerConfig.getName(),this.getServerNode().toString());
         if (log.isInfoEnabled()) {
             log.info(printStr);

@@ -17,11 +17,5 @@ public class Bootstrap {
         processorScanPackage.add("socketmvc.server.processor");
         SocketServerStarter socketServerStarter = new SocketServerStarter(defaultXimConfig);
         socketServerStarter.start();
-
-
-    }
-
-    public void  aa(Object a){
-      //  Object a = DefaultXimConfig::getPacketCodecs;
     }
 }

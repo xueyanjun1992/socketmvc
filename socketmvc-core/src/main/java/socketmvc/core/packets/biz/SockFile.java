@@ -11,15 +11,13 @@ public class SockFile implements Serializable, Comparable<SockFile> {
     private InputStream in;
     private final int size;
     /*isPart标识是否是大文件的一部分*/
-    private boolean isPart = Boolean.FALSE;
-    /*当isPart标识值等于true的时候，该字段有值，partTotalNumber标识大文件共有多少个部分*/
-    private Integer partTotalNumber;
-    /*当isPart标识值等于true的时候，该字段有值，partNumber标识当前部分在大文件中的编号*/
-    private Integer partNumber;
-    /*当isPart标识值等于true的时候，该字段有值，partStartIndex标识当前部分在大文件中的字节数范围起始索引*/
-    private Integer partStartIndex;
-    /*当isPart标识值等于true的时候，该字段有值，partEndIndex标识当前部分在大文件中的字节数范围结束索引*/
-    private Integer partEndIndex;
+    private boolean part = Boolean.FALSE;
+    /*当isPart标识值等于true的时候，该字段有值，totalLength标识大文件共多少字节*/
+    private Integer totalLength;
+    /*当isPart标识值等于true的时候，该字段有值，startIndex标识当前部分在大文件中的字节数范围起始索引*/
+    private Integer startIndex;
+    /*当isPart标识值等于true的时候，该字段有值，endIndex标识当前部分在大文件中的字节数范围结束索引*/
+    private Integer endIndex;
 
 
     public SockFile(byte[] bytes, String fileName) {
@@ -79,43 +77,42 @@ public class SockFile implements Serializable, Comparable<SockFile> {
     }
 
     public boolean isPart() {
-        return isPart;
+        return part;
     }
 
     public void setPart(boolean part) {
-        isPart = part;
+        this.part = part;
     }
 
-    public Integer getPartTotalNumber() {
-        return partTotalNumber;
+    public void part(int totalLength,int start, int end) {
+        this.part = Boolean.TRUE;
+        this.totalLength = totalLength;
+        this.startIndex = start;
+        this.endIndex = end;
     }
 
-    public void setPartTotalNumber(Integer partTotalNumber) {
-        this.partTotalNumber = partTotalNumber;
+    public Integer getTotalLength() {
+        return totalLength;
     }
 
-    public Integer getPartNumber() {
-        return partNumber;
+    public void setTotalLength(Integer totalLength) {
+        this.totalLength = totalLength;
     }
 
-    public void setPartNumber(Integer partNumber) {
-        this.partNumber = partNumber;
+    public Integer getStartIndex() {
+        return startIndex;
     }
 
-    public Integer getPartStartIndex() {
-        return partStartIndex;
+    public void setStartIndex(Integer startIndex) {
+        this.startIndex = startIndex;
     }
 
-    public void setPartStartIndex(Integer partStartIndex) {
-        this.partStartIndex = partStartIndex;
+    public Integer getEndIndex() {
+        return endIndex;
     }
 
-    public Integer getPartEndIndex() {
-        return partEndIndex;
-    }
-
-    public void setPartEndIndex(Integer partEndIndex) {
-        this.partEndIndex = partEndIndex;
+    public void setEndIndex(Integer endIndex) {
+        this.endIndex = endIndex;
     }
 
     /**

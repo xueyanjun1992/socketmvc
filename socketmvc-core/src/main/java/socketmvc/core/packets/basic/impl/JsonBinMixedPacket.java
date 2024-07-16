@@ -18,13 +18,14 @@ import java.util.List;
 import java.util.Map;
 
 // todo 并没有完成
+// 该类想实现的效果是在json中传输文件,例如 {name:'1',file:[24,35,5,44,55,8,-4]},这个file数组会被解析成bytes映射成文件
 public class JsonBinMixedPacket extends JsonBasicPacket implements IFilePacket, IMultiFilePacket, Serializable {
 
     @Serial
     private static final long serialVersionUID = -8655453456889L;
 
     // 规定当该key取值是 0的时候代表是单文件上传，1的时候代表多文件上传
-    final static String FILE_TYPE_KEY = "@file-up-type";
+    final static String FILE_TYPE_KEY = "@file-type";
 
     protected SockFile file;
     protected SockMultiFile multiFile;
@@ -144,14 +145,6 @@ public class JsonBinMixedPacket extends JsonBasicPacket implements IFilePacket, 
             byte[] binBody = getFileBinary();
             if (binBody != null && binBody.length > 0){
                 file = new SockFile(binBody, getFilename());
-                int partTotalNumber = getPartTotalNumber();
-                if (partTotalNumber > 1) {
-                    file.setPart(true);
-                    file.setPartTotalNumber(partTotalNumber);
-                    file.setPartNumber(getPartNumber());
-                    file.setPartStartIndex(getPartStartIndex());
-                    file.setPartEndIndex(getPartEndIndex());
-                }
             }
         }else {
             // 多文件解析方式

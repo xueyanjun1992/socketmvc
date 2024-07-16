@@ -82,7 +82,7 @@ public class WsServer {
         this.tioServerConfig = new TioServerConfig("SocketMvc Websocket Server", this.wsServerHandler, this.wsTioServerListener, tioExecutor, groupExecutor);
         this.tioServerConfig.setHeartbeatTimeout(0L);
         this.tioServerConfig.setTioUuid(tioUuid);
-        this.tioServerConfig.setReadBufferSize(30720);
+        this.tioServerConfig.setReadBufferSize(132476);
         this.tioServer = new TcpServer(this.tioServerConfig);
     }
 

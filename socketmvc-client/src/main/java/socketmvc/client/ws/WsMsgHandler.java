@@ -52,14 +52,20 @@ public class WsMsgHandler {
 
     public void onOpen(Short httpStatus, String statusMessage) {
         reconnecting = false;
+        String printStr = """
+                
+                --------------------------------------------------------------------------------------------------------
+                    socketmvc client connect successfully! server host is %s , listen on %s.
+                --------------------------------------------------------------------------------------------------------
+                """.formatted(this.mvcConfig.getIpConfig().getHost(),this.session.getPort());
+        System.out.println(printStr);
     }
 
 
-    public void onMessage( String message) {
+    public void onMessage(String message) {
         SocketChannel context = new SocketChannel(session, packetHandler);
         SocketClosePacket packet = new SocketClosePacket(-99,"暂不支持text类型消息");
         context.send(packet);
-        context.close();
     }
 
 
@@ -122,13 +128,11 @@ public class WsMsgHandler {
                 // 正在连接的情况排除,保证只有一个线程在同一时间去尝试连接服务器
                 return;
             }
-            new Thread(()->{
-                // 等待5s后再次尝试重连
-                reconnecting = true;
-                LockSupport.parkNanos(5000L * 1000000);
-                session.reconnect();
-                reconnecting = false;
-            }).start();
+            // 等待3s后再次尝试重连
+            reconnecting = true;
+            LockSupport.parkNanos(3000L * 1000000);
+            session.reconnect();
+            reconnecting = false;
         }
     }
 
