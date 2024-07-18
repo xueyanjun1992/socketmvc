@@ -81,6 +81,9 @@ public class WsServerHandler implements TioServerHandler {
         WsRequest websocketPacket = WsServerDecoder.decode(buffer, channelContext);
 
         if (websocketPacket != null) {
+            if (websocketPacket.getWsOpcode() == Opcode.CLOSE){
+                websocketPacket.setWsEof(true);
+            }
             if (!websocketPacket.isWsEof()) {  //数据包尚未完成
                 List<WsRequest> parts = (List<WsRequest>) channelContext.getAttribute(NOT_FINAL_WEBSOCKET_PACKET_PARTS);
                 if (parts == null) {

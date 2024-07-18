@@ -1,18 +1,21 @@
 package socketmvc.core.processor;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import socketmvc.core.config.SocketMvcConfig;
 import socketmvc.core.context.IContext;
+import socketmvc.core.packets.ErrorPacket;
 import socketmvc.core.packets.SocketClosePacket;
 import socketmvc.core.packets.WsHandshakePacket;
 import socketmvc.core.packets.basic.IPacket;
 import socketmvc.core.packets.basic.JsonBasicPacket;
-import socketmvc.core.processor.annotation.SocketBody;
 import socketmvc.core.processor.annotation.SocketCommand;
 import socketmvc.core.processor.annotation.SocketControl;
 
-import java.util.Map;
-
 @SocketControl("/@")
 public class SockInbuiltProcessor {
+
+    private static final Logger logger = LoggerFactory.getLogger(SockInbuiltProcessor.class);
 
     /**
      * 心跳处理
@@ -62,8 +65,31 @@ public class SockInbuiltProcessor {
      */
     @SocketCommand("socket-close")
     public void socketOnClose(SocketClosePacket packet, IContext context){
-       // packet.getTextBodyAsObj().get
         // 客户端主动触发关闭socket时回调当前函数
+    }
+
+
+    /**
+     * 客户端发生一些需要服务端知道的错误时的回调函数
+     * @param packet 消息包
+     * @param context tcp上下文
+     */
+    @SocketCommand("error-response")
+    public void errorResponse(ErrorPacket packet, IContext context){
+        // 客户端主动触发关闭socket时回调当前函数
+        String host = null;
+        SocketMvcConfig.IpConfig clientConnInfo = context.getClientConnInfo();
+        if (clientConnInfo != null){
+            host = clientConnInfo.getHost();
+        }else {
+            SocketMvcConfig.IpConfig serverConnInfo = context.getServerConnInfo();
+            if (serverConnInfo != null){
+                host = serverConnInfo.getHost();
+            }
+        }
+        String msg = packet.toBean(String.class);
+        logger.info("对端上报了异常信息 ===> host: {} , msg: {}", host ,msg);
+
     }
 
 }

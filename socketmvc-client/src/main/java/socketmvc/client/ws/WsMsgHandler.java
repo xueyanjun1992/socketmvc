@@ -107,11 +107,8 @@ public class WsMsgHandler {
             filterChain.doFilter(context, null);
         }catch (Exception e) {
             printErr("An exception occurred in the filter chain ===>", e);
-            packet.getTextBodyAsObj().setBody(e.getLocalizedMessage());
         } finally {
             ThreadSocketChannelHandler.remove();
-            context.send(packet);
-            context.close();
         }
     }
 

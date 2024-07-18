@@ -2,6 +2,7 @@ package socketmvc.client.ws;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tio.websocket.client.WebSocket;
 import org.tio.websocket.client.config.WsClientConfig;
 import org.tio.websocket.common.Opcode;
 import org.tio.websocket.common.WsPacket;
@@ -63,7 +64,7 @@ public class WsClient {
             throw new RuntimeException(e);
         }
 
-        client = getWebSocketClient(ipConfig);
+        client = getWebSocketClient();
         globalSocketChannel = new SocketChannel(client.getWsMsgHandler().getSession(), client.getWsMsgHandler().getPacketHandler());
         // 连接到服务器
         client.connect();
@@ -73,11 +74,10 @@ public class WsClient {
         client.reconnect();
     }
 
-    private WsIoClient getWebSocketClient(SocketMvcConfig.IpConfig ipConfig) throws Exception {
-        WsMsgHandler wsMsgHandler = new WsMsgHandler(mvcConfig);
-        WsIoClient client = new WsIoClient(ipConfig.getHost(), wsMsgHandler);
+    private WsIoClient getWebSocketClient() throws Exception {
+        WsIoClient client = new WsIoClient(mvcConfig);
         // 创建WebSocket客户端实例
-        wsMsgHandler.setSession(new SocketCliSession() {
+        client.wsMsgHandler.setSession(new SocketCliSession() {
             @Override
             public void send(String msg) {
                 client.send(msg);
@@ -122,14 +122,14 @@ public class WsClient {
 
     public static class WsIoClient{
 
-        private final String serverUrl;
+        private final SocketMvcConfig.IpConfig ipConfig;
         private final WsMsgHandler wsMsgHandler;
         private org.tio.websocket.client.WsClient client;
 
-        public WsIoClient(String serverUrl, WsMsgHandler wsMsgHandler) throws Exception {
-            this.serverUrl = serverUrl;
-            this.wsMsgHandler = wsMsgHandler;
-            this.createTioWsClient(this.serverUrl,this.wsMsgHandler);
+        public WsIoClient(SocketMvcConfig mvcConfig) throws Exception {
+            this.ipConfig = mvcConfig.getIpConfig();
+            this.wsMsgHandler = new WsMsgHandler(mvcConfig);
+            this.createTioWsClient(this.ipConfig.getHost(),this.wsMsgHandler);
         }
 
         private void createTioWsClient(String serverUrl, WsMsgHandler wsMsgHandler) throws Exception {
@@ -181,12 +181,12 @@ public class WsClient {
         public void reconnect() {
             try {
                 if (client == null){
-                    createTioWsClient(this.serverUrl,this.wsMsgHandler);
+                    createTioWsClient(this.ipConfig.getHost(),this.wsMsgHandler);
                     client.connect();
                     return;
                 }
                 client.close();
-                createTioWsClient(this.serverUrl,this.wsMsgHandler);
+                createTioWsClient(this.ipConfig.getHost(),this.wsMsgHandler);
                 client.connect();
             } catch (Exception e) {
                 throw new RuntimeException(e);
@@ -199,11 +199,11 @@ public class WsClient {
 
         public boolean isConnected() {
             int readyState = client.getWs().getReadyState();
-            return readyState == 1;
+            return readyState == WebSocket.OPEN;
         }
 
         public void close() {
-            client.close();
+            client.getWs().close(1000,"client actively close");
         }
 
         public int getPort(){

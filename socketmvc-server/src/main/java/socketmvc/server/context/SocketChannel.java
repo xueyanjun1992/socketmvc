@@ -200,7 +200,7 @@ public class SocketChannel implements IChannelContext {
      */
     @Override
     public void close(){
-        Tio.close(target,null);
+        Tio.close(target,"server actively disconnected");
     }
 
     /**

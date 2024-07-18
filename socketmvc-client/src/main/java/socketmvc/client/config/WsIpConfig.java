@@ -62,7 +62,7 @@ public class WsIpConfig implements SocketMvcConfig.IpConfig {
      */
     @Override
     public int getPort() {
-        throw new RuntimeException("ws的ip配置不支持设置port属性,请通过host设置端口");
+        throw new RuntimeException("客户端ip配置不支持设置port属性,请通过host设置端口");
     }
 
     /**
@@ -72,6 +72,6 @@ public class WsIpConfig implements SocketMvcConfig.IpConfig {
      */
     @Override
     public SocketMvcConfig.SSL getSsl() {
-        throw new RuntimeException("ws的不需要配置ssl,使用ssl只需在host中声明为wss://协议即可");
+        throw new RuntimeException("客户端不需要配置ssl,使用ssl只需在host中声明为wss://协议即可");
     }
 }
