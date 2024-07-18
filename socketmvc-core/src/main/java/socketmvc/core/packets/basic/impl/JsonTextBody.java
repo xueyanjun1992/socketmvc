@@ -8,7 +8,7 @@ import com.alibaba.fastjson2.util.TypeUtils;
 import socketmvc.core.exception.CouldNotCastFieldTypeException;
 import socketmvc.core.util.TypeReference;
 import socketmvc.core.packets.basic.IPacket;
-import socketmvc.core.packets.basic.TextBodyObj;
+import socketmvc.core.packets.basic.TextBody;
 import socketmvc.core.util.ClassUtils;
 import socketmvc.core.util.JsonKit;
 import socketmvc.core.exception.CouldNotGetFieldException;
@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Collection;
 
-public class JsonObjTextBody implements TextBodyObj, Serializable {
+public class JsonTextBody implements TextBody, Serializable {
 
     // { @h : {@cmd:? , @cbn:? , @iscb: ? } , @b : ? }
     @Serial
@@ -103,6 +103,12 @@ public class JsonObjTextBody implements TextBodyObj, Serializable {
     public <T> T toJavaObject(Type type) {
         Object param = getBody();
         return TypeUtils.cast(param,type);
+        //return TypeUtils.cast(param, type, ParserConfig.getGlobalInstance());
+    }
+
+    public <T> T toJavaObject(TypeReference<T> type) {
+        Object param = getBody();
+        return TypeUtils.cast(param,type.getType());
         //return TypeUtils.cast(param, type, ParserConfig.getGlobalInstance());
     }
 
@@ -368,7 +374,7 @@ public class JsonObjTextBody implements TextBodyObj, Serializable {
 
     private JSONObject castBodyToJsonObj(Object param){
         if (bodyAsJsonObj == null){
-//            bodyAsJsonObj = JSONObject.from(param);
+            //bodyAsJsonObj = JSONObject.from(param);
             bodyAsJsonObj = (JSONObject) JSONObject.toJSON(param);
         }
         return bodyAsJsonObj;

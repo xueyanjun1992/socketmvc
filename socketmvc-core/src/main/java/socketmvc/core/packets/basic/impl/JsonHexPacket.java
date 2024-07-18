@@ -6,7 +6,7 @@ import socketmvc.core.packets.basic.Protocol;
 
 public class JsonHexPacket extends JsonBasicPacket {
 
-    public JsonHexPacket(JsonObjTextBody textBody, String hexBinBody){
+    public JsonHexPacket(JsonTextBody textBody, String hexBinBody){
         this.textBody = textBody;
         this.binBody = BytesUtils.hexStringToBytes(hexBinBody);
     }

@@ -6,7 +6,7 @@ import socketmvc.core.exception.DecodeBufferLen0Exception;
 import socketmvc.core.packets.basic.IPacket;
 import socketmvc.core.packets.basic.Protocol;
 import socketmvc.core.packets.basic.impl.JsonBinPacket;
-import socketmvc.core.packets.basic.impl.JsonObjTextBody;
+import socketmvc.core.packets.basic.impl.JsonTextBody;
 
 import java.nio.ByteBuffer;
 import java.util.Optional;
@@ -60,7 +60,7 @@ public class JsonTextBinContentCodec extends AbstractCodec{
      */
     protected IPacket createPacket(byte[] textBodyBytes,byte[] binBodyBytes){
         return new JsonBinPacket(
-                JsonKit.toBean(BytesUtils.bytesToString(textBodyBytes),JsonObjTextBody.class),binBodyBytes);
+                JsonKit.toBean(BytesUtils.bytesToString(textBodyBytes), JsonTextBody.class),binBodyBytes);
     }
 
     /**

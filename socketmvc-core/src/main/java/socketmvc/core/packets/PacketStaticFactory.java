@@ -2,24 +2,25 @@ package socketmvc.core.packets;
 
 import socketmvc.core.packets.basic.JsonBasicPacket;
 import socketmvc.core.packets.basic.impl.JsonBinPacket;
-import socketmvc.core.packets.basic.impl.JsonObjTextBody;
+import socketmvc.core.packets.basic.impl.JsonTextBody;
 import socketmvc.core.packets.basic.impl.JsonSimplePacket;
 import socketmvc.core.packets.biz.SockFile;
 import socketmvc.core.packets.biz.SockMultiFile;
 
 import java.io.File;
+import java.util.Arrays;
 import java.util.List;
 
 public class PacketStaticFactory {
 
-    private static JsonObjTextBody createTextBody(String cmd,Object param){
-        JsonObjTextBody textBody = new JsonObjTextBody();
+    private static JsonTextBody createTextBody(String cmd, Object param){
+        JsonTextBody textBody = new JsonTextBody();
         textBody.setBody(param);
         textBody.setCommand(cmd);
         return textBody;
     }
 
-    private static JsonObjTextBody createTextBody(Object param){
+    private static JsonTextBody createTextBody(Object param){
         return createTextBody(null,param);
     }
 
@@ -70,4 +71,14 @@ public class PacketStaticFactory {
     public static JsonBasicPacket createBinPacket(String cmd,Object param, List<SockFile> binBody) {
         return createBinPacket(cmd,param,new SockMultiFile(binBody));
     }
+
+    public static JsonBasicPacket createBinPacket(Object param, File[] binBody) {
+        return createBinPacket(null,param,binBody);
+    }
+
+    public static JsonBasicPacket createBinPacket(String cmd,Object param, File[] binBody) {
+        List<SockFile> list = Arrays.stream(binBody).map(SockFile::new).toList();
+        return createBinPacket(cmd,param,list);
+    }
+
 }

@@ -30,7 +30,7 @@ public class JsonBinMixedPacket extends JsonBasicPacket implements IFilePacket, 
     protected SockFile file;
     protected SockMultiFile multiFile;
 
-    public JsonBinMixedPacket(JsonObjTextBody textBody) {
+    public JsonBinMixedPacket(JsonTextBody textBody) {
         this.textBody = textBody;
         byte[] binBody = this.getBinBodyAsBytes();
         if (binBody == null || binBody.length ==0){
@@ -87,11 +87,11 @@ public class JsonBinMixedPacket extends JsonBasicPacket implements IFilePacket, 
 
 
     @Override
-    public JsonObjTextBody getTextBodyAsObj() {
+    public JsonTextBody getTextBodyAsObj() {
         return super.getTextBodyAsObj();
     }
 
-    public JsonBinMixedPacket(JsonObjTextBody textBody, SockMultiFile files) {
+    public JsonBinMixedPacket(JsonTextBody textBody, SockMultiFile files) {
         this.textBody = textBody;
         int totalLen = files.getTotalSizeOfFiles(null);
         ByteBuffer buffer = ByteBuffer.allocate(totalLen);
@@ -110,7 +110,7 @@ public class JsonBinMixedPacket extends JsonBasicPacket implements IFilePacket, 
         this.getTextBodyAsObj().setHeader(FILE_TYPE_KEY, 1);
     }
 
-    public JsonBinMixedPacket(JsonObjTextBody textBody, SockFile file) {
+    public JsonBinMixedPacket(JsonTextBody textBody, SockFile file) {
         this.textBody = textBody;
         this.file = file;
         this.binBody = file.getBytes();

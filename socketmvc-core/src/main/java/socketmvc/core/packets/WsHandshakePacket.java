@@ -3,7 +3,7 @@ package socketmvc.core.packets;
 import org.tio.core.ChannelContext;
 import org.tio.http.common.HttpRequest;
 import org.tio.http.common.HttpResponse;
-import socketmvc.core.packets.basic.impl.JsonObjTextBody;
+import socketmvc.core.packets.basic.impl.JsonTextBody;
 import socketmvc.core.packets.basic.impl.JsonSimplePacket;
 
 import java.util.Map;
@@ -15,7 +15,7 @@ public class WsHandshakePacket extends JsonSimplePacket {
     private final HttpRequest httpRequest;
 
     public WsHandshakePacket(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) {
-        super(new JsonObjTextBody());
+        super(new JsonTextBody());
         this.textBody.setBody(httpRequest.getHeaders());
         this.httpRequest = httpRequest;
         this.setHandshakeFlag((byte)0);

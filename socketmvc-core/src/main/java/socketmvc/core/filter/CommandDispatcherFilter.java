@@ -11,7 +11,7 @@ import socketmvc.core.packets.ResponseFuture;
 import socketmvc.core.packets.basic.IFilePacket;
 import socketmvc.core.packets.basic.IMultiFilePacket;
 import socketmvc.core.packets.basic.IPacket;
-import socketmvc.core.packets.basic.TextBodyObj;
+import socketmvc.core.packets.basic.TextBody;
 import socketmvc.core.packets.biz.SockFile;
 import socketmvc.core.packets.biz.SockMultiFile;
 import socketmvc.core.processor.bean.ProcessorMethod;
@@ -89,7 +89,7 @@ public class CommandDispatcherFilter extends AbstractFilter {
      * @param packet 数据包
      * @return 文本内容json
      */
-    protected TextBodyObj obtainTextBodyJSON(IPacket packet) {
+    protected TextBody obtainTextBodyJSON(IPacket packet) {
         return packet.getTextBodyAsObj();
     }
 
@@ -166,7 +166,7 @@ public class CommandDispatcherFilter extends AbstractFilter {
     @Deprecated
     public Object requestParam(IContext context, IPacket packet,ProcessorMethodParam param){
 
-        TextBodyObj textBodyAsJSON = obtainTextBodyJSON(packet);
+        TextBody textBodyAsJSON = obtainTextBodyJSON(packet);
         String paramName = param.getName();
         Type paramType = param.getType();
         Class<?> paramClass = param.getClazz();

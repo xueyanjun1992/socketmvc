@@ -5,7 +5,7 @@ import socketmvc.core.util.JsonKit;
 import socketmvc.core.exception.DecodeBufferLen0Exception;
 import socketmvc.core.packets.basic.IPacket;
 import socketmvc.core.packets.basic.Protocol;
-import socketmvc.core.packets.basic.impl.JsonObjTextBody;
+import socketmvc.core.packets.basic.impl.JsonTextBody;
 import socketmvc.core.packets.basic.impl.JsonSimplePacket;
 
 import java.nio.ByteBuffer;
@@ -56,7 +56,7 @@ public class JsonSimpleContentCodec extends AbstractCodec{
      */
     protected IPacket createPacket(byte[] bodyBytes){
         String textBody = BytesUtils.bytesToString(bodyBytes);
-        return new JsonSimplePacket(JsonKit.toBean(textBody,JsonObjTextBody.class));
+        return new JsonSimplePacket(JsonKit.toBean(textBody, JsonTextBody.class));
     }
 
     /**

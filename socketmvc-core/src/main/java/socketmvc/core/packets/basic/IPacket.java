@@ -1,45 +1,56 @@
 package socketmvc.core.packets.basic;
 
+import socketmvc.core.util.TypeReference;
+
+import java.io.InputStream;
+import java.lang.reflect.Type;
+
 public sealed interface IPacket extends IProtocolPacket,ICommandPacket,IAttrPacket permits JsonBasicPacket {
 
     /**
-     * 获取命令码
-     *
-     * @return 命令码
+     * 获取文本段正文内容
+     * 将正文内容解析成string返回
+     * @return string类型的正文内容
      */
-    @Override
-    String getCommand();
+    String getTextBodyAsStr();
 
     /**
-     * 获取客户端回调
-     *
-     * @return 客户端回调名称
+     * 获取文本段正文内容
+     * 将正文内容解析成json对象返回
+     * @return jsonObj
      */
-    @Override
-    String getResponseKey();
+    TextBody getTextBodyAsObj();
 
     /**
-     * 获取本包是否是客户端回复过来的回调包
-     *
-     * @return true代表是回复包
+     * 获取二进制段正文内容
+     * @return inputStream
      */
-    @Override
-    boolean isResponsePkt();
+    InputStream getBinBodyAsStream();
 
     /**
-     * 设置本包是回复包
-     *
-     * @param isResponsePkt true代表是回复包
+     * 获取二进制段正文内容
+     * @return bytes
      */
-    @Override
-    void setResponsePkt(boolean isResponsePkt);
+    byte[] getBinBodyAsBytes();
 
-    //    private String getStringInTextBody(String key){
-//        TextBodyObj textBodyObj = this.getTextBodyAsObj();
-//        if (textBodyObj != null){
-//            return textBodyObj.getString(key);
-//        }
-//        return null;
-//    }
+    /**
+     * 将pkt转换成java object
+     * @param type java类型
+     * @return object
+     * @param <T> 泛型
+     */
+    default <T> T toBean(Type type){
+        return getTextBodyAsObj().toJavaObject(type);
+    }
+
+    /**
+     * 将pkt转换成java object
+     * @param type java类型
+     * @return object
+     * @param <T> 泛型
+     */
+    default <T> T toBean(TypeReference<T> type){
+        return getTextBodyAsObj().toJavaObject(type);
+    }
 
 }

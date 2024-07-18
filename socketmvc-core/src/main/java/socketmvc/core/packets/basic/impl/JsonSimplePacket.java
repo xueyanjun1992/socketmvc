@@ -13,7 +13,7 @@ public class JsonSimplePacket extends JsonBasicPacket implements Serializable {
 
     protected JsonSimplePacket(){}
 
-    public JsonSimplePacket(JsonObjTextBody textBody){
+    public JsonSimplePacket(JsonTextBody textBody){
         this.textBody = textBody;
     }
 

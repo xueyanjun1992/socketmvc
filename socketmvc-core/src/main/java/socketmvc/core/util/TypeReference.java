@@ -6,29 +6,31 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.TypeVariable;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
-public class TypeReference<T> {
+public abstract class TypeReference<T> {
     static ConcurrentMap<Type, Type> classTypeCache = new ConcurrentHashMap<>(16, 0.75F, 1);
+    private static final Map<Class, String> primitiveTypeMap = new HashMap<>(8) {{
+        put(boolean.class, "Z");
+        put(char.class, "C");
+        put(byte.class, "B");
+        put(short.class, "S");
+        put(int.class, "I");
+        put(long.class, "J");
+        put(float.class, "F");
+        put(double.class, "D");
+    }};
     protected final Type type;
-    public static final Type LIST_STRING = (new com.alibaba.fastjson.TypeReference<List<String>>() {}).getType();
 
-    protected TypeReference() {
-        Type superClass = this.getClass().getGenericSuperclass();
-        Type type = ((ParameterizedType)superClass).getActualTypeArguments()[0];
-        Type cachedType = (Type)classTypeCache.get(type);
-        if (cachedType == null) {
-            classTypeCache.putIfAbsent(type, type);
-            cachedType = (Type)classTypeCache.get(type);
-        }
-
-        this.type = cachedType;
+    public TypeReference() {
+        Type superClass = getClass().getGenericSuperclass();
+        Type type = ((ParameterizedType) superClass).getActualTypeArguments()[0];
+        this.type = intern(type);
     }
 
-    protected TypeReference(Type... actualTypeArguments) {
+    public TypeReference(Type... actualTypeArguments) {
         Class<?> thisClass = this.getClass();
         Type superClass = thisClass.getGenericSuperclass();
         ParameterizedType argType = (ParameterizedType)((ParameterizedType)superClass).getActualTypeArguments()[0];
@@ -50,25 +52,10 @@ public class TypeReference<T> {
             }
         }
 
-        Type key = new ParameterizedTypeImpl(argTypes, thisClass, rawType);
-        Type cachedType = (Type)classTypeCache.get(key);
-        if (cachedType == null) {
-            classTypeCache.putIfAbsent(key, key);
-            cachedType = (Type)classTypeCache.get(key);
-        }
-
-        this.type = cachedType;
+        ParameterizedTypeImpl key = new ParameterizedTypeImpl(argTypes, thisClass, rawType);
+        this.type = intern(key);
     }
 
-    public static Type intern(ParameterizedTypeImpl type) {
-        Type cachedType = (Type)classTypeCache.get(type);
-        if (cachedType == null) {
-            classTypeCache.putIfAbsent(type, type);
-            cachedType = (Type)classTypeCache.get(type);
-        }
-
-        return cachedType;
-    }
 
     private Type handlerParameterizedType(ParameterizedType type, Type[] actualTypeArguments, int actualIndex) {
         Class<?> thisClass = this.getClass();
@@ -92,16 +79,7 @@ public class TypeReference<T> {
         return new ParameterizedTypeImpl(argTypes, thisClass, rawType);
     }
 
-    private static final Map primitiveTypeMap = new HashMap<Class, String>(8) {{
-        put(boolean.class, "Z");
-        put(char.class, "C");
-        put(byte.class, "B");
-        put(short.class, "S");
-        put(int.class, "I");
-        put(long.class, "J");
-        put(float.class, "F");
-        put(double.class, "D");
-    }};
+
 
     public static Type checkPrimitiveArray(GenericArrayType genericArrayType) {
         Type clz = genericArrayType;
@@ -118,7 +96,7 @@ public class TypeReference<T> {
             Class<?> ck = (Class<?>) genericComponentType;
             if (ck.isPrimitive()) {
                 try {
-                    String postfix = (String) primitiveTypeMap.get(ck);
+                    String postfix = primitiveTypeMap.get(ck);
                     if (postfix != null) {
                         clz = Class.forName(prefix + postfix);
                     }
@@ -128,6 +106,15 @@ public class TypeReference<T> {
         }
 
         return clz;
+    }
+
+    private static Type intern(Type type) {
+        Type cachedType = classTypeCache.get(type);
+        if (cachedType == null) {
+            classTypeCache.putIfAbsent(type, type);
+            cachedType = classTypeCache.get(type);
+        }
+        return cachedType;
     }
 
     public Type getType() {

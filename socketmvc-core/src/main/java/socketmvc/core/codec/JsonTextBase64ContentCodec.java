@@ -7,7 +7,7 @@ import socketmvc.core.exception.DecodeBufferLen0Exception;
 import socketmvc.core.packets.basic.IPacket;
 import socketmvc.core.packets.basic.Protocol;
 import socketmvc.core.packets.basic.impl.JsonBase64Packet;
-import socketmvc.core.packets.basic.impl.JsonObjTextBody;
+import socketmvc.core.packets.basic.impl.JsonTextBody;
 
 import java.nio.ByteBuffer;
 import java.util.Optional;
@@ -43,7 +43,7 @@ public class JsonTextBase64ContentCodec extends AbstractCodec {
             buffer.get(binBodyBytes);
             buffer.rewind();
             return new JsonBase64Packet(
-                    JsonKit.toBean(BytesUtils.bytesToString(textBodyBytes),JsonObjTextBody.class),
+                    JsonKit.toBean(BytesUtils.bytesToString(textBodyBytes), JsonTextBody.class),
                     BytesUtils.bytesToString(binBodyBytes));
         }
 

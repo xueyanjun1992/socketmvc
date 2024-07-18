@@ -94,10 +94,6 @@ public class WsMsgHandler implements IWsMsgHandler {
 //       HttpRequest httpRequest = wsSessionContext.getHandshakeRequest();//获取websocket握手包
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
         IPacket imPacket = packetHandler.toPacket(buffer);
-        String command = imPacket.getCommand();
-        if (command.equals("/transferHistoryVideoToClient")){
-            System.out.println(111);
-        }
 
         SocketChannel context = new SocketChannel(channelContext, wsRequest.isSslEncrypted() ? "wss" : "ws");
         context.setPacket(imPacket);

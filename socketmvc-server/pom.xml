@@ -17,10 +17,13 @@
     </properties>
     <dependencies>
         <dependency>
+            <groupId>org.t-io</groupId>
+            <artifactId>tio-websocket-server</artifactId>
+        </dependency>
+        <dependency>
             <groupId>xueyanjun</groupId>
             <artifactId>socketmvc-core</artifactId>
             <version>1.0</version>
         </dependency>
     </dependencies>
-
 </project>

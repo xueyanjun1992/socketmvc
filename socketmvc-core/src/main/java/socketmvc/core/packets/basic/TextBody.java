@@ -6,10 +6,11 @@ import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
-public interface TextBodyObj {
+public interface TextBody {
 
     <T> T toJavaObject(Class<T> clazz);
     <T> T toJavaObject(Type type);
+    <T> T toJavaObject(TypeReference<T> type);
     String getString(String key);
     BigDecimal getBigDecimal(String key);
     int getIntValue(String key);

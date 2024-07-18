@@ -1,6 +1,6 @@
 package socketmvc.core.packets.basic;
 
-import socketmvc.core.packets.basic.impl.JsonObjTextBody;
+import socketmvc.core.packets.basic.impl.JsonTextBody;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
@@ -10,7 +10,7 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
     /**
      * 文本内容
      */
-    protected JsonObjTextBody textBody;
+    protected JsonTextBody textBody;
     /**
      * 二进制内容
      */
@@ -33,7 +33,7 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
         this.binBody = body;
     }
 
-    public void setTextBody(JsonObjTextBody textBody) {
+    public void setTextBody(JsonTextBody textBody) {
         this.textBody = textBody;
     }
 
@@ -43,9 +43,9 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
     }
 
     @Override
-    public JsonObjTextBody getTextBodyAsObj() {
+    public JsonTextBody getTextBodyAsObj() {
         if (textBody == null){
-            textBody = new JsonObjTextBody();
+            textBody = new JsonTextBody();
         }
         return textBody;
     }
@@ -69,7 +69,7 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
         if (command != null && !command.isBlank()){
             return command;
         }
-        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        JsonTextBody textBodyAsJSON = this.getTextBodyAsObj();
         if (command == null && textBodyAsJSON != null){
             command = textBodyAsJSON.getCommand();
         }
@@ -78,9 +78,9 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
 
     public void setCommand(String cmd){
         this.command = cmd;
-        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        JsonTextBody textBodyAsJSON = this.getTextBodyAsObj();
         if (textBodyAsJSON == null){
-            textBodyAsJSON = new JsonObjTextBody();
+            textBodyAsJSON = new JsonTextBody();
         }
         textBodyAsJSON.setCommand(cmd);
     }
@@ -90,7 +90,7 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
         if (clientCallbackName != null && !clientCallbackName.isBlank()){
             return clientCallbackName;
         }
-        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        JsonTextBody textBodyAsJSON = this.getTextBodyAsObj();
         if (clientCallbackName == null && textBodyAsJSON != null){
             clientCallbackName = textBodyAsJSON.getResponseKey();
         }
@@ -105,7 +105,7 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
      */
     @Override
     public void setResponseKey(String echo) {
-        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        JsonTextBody textBodyAsJSON = this.getTextBodyAsObj();
         textBodyAsJSON.setResponseKey(echo);
     }
 
@@ -116,7 +116,7 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
      */
     @Override
     public boolean isResponsePkt() {
-        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        JsonTextBody textBodyAsJSON = this.getTextBodyAsObj();
         if (textBodyAsJSON != null){
             return textBodyAsJSON.isResponse();
         }
@@ -130,7 +130,7 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
      */
     @Override
     public void setResponsePkt(boolean isResponsePkt) {
-        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        JsonTextBody textBodyAsJSON = this.getTextBodyAsObj();
         if (textBodyAsJSON != null){
             textBodyAsJSON.setResponse(isResponsePkt);
         }
@@ -144,7 +144,7 @@ public abstract non-sealed class JsonBasicPacket implements IPacket {
      */
     @Override
     public void setAttr(String key, Object val) {
-        JsonObjTextBody textBodyAsJSON = this.getTextBodyAsObj();
+        JsonTextBody textBodyAsJSON = this.getTextBodyAsObj();
         textBodyAsJSON.setHeader(key,val.toString());
     }
 
