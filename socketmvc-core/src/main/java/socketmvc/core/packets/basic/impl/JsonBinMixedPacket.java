@@ -131,7 +131,7 @@ public class JsonBinMixedPacket extends JsonBasicPacket implements IFilePacket, 
     }
 
     @Override
-    public SockFile getFile() {
+    public SockFile toFile() {
         JSONObject headers = this.getTextBodyAsObj().getHeaders();
         Integer uploadType = headers.getInteger(FILE_TYPE_KEY);
         if (uploadType == null){
@@ -148,7 +148,7 @@ public class JsonBinMixedPacket extends JsonBasicPacket implements IFilePacket, 
             }
         }else {
             // 多文件解析方式
-            SockMultiFile multiFile = this.getMultiFile();
+            SockMultiFile multiFile = this.toMultiFile();
             if (multiFile != null && !multiFile.isEmpty()) {
                 file = multiFile.getFile(0);
             }
@@ -168,7 +168,7 @@ public class JsonBinMixedPacket extends JsonBasicPacket implements IFilePacket, 
 
 
     @Override
-    public SockMultiFile getMultiFile() {
+    public SockMultiFile toMultiFile() {
         if (multiFile == null) {
             JSONObject headers = this.getTextBodyAsObj().getHeaders();
             JSONArray filenames = headers.getObject(MULTI_FILENAMES_KEY,JSONArray.class);

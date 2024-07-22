@@ -39,6 +39,16 @@ public sealed interface IPacket extends IProtocolPacket,ICommandPacket,IAttrPack
      * @return object
      * @param <T> 泛型
      */
+    default <T> T toBean(Class<T> type){
+        return getTextBodyAsObj().toJavaObject(type);
+    }
+
+    /**
+     * 将pkt转换成java object
+     * @param type java类型
+     * @return object
+     * @param <T> 泛型
+     */
     default <T> T toBean(Type type){
         return getTextBodyAsObj().toJavaObject(type);
     }

@@ -27,10 +27,45 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
     protected SockMultiFile multiFile;
 
     public JsonBinPacket(JsonTextBody textBody, byte[] binBody) {
-        this(textBody,new SockFile(binBody,"unknown"));
+        if (textBody != null){
+            Integer fileType = textBody.getHeaders().getInteger(FILE_TYPE_KEY);
+            if (fileType != null){
+                this.textBody = textBody;
+                this.binBody = binBody;
+            }else{
+                construct(textBody,new SockFile(binBody,"Unknown"));
+            }
+        }else{
+            this.binBody = binBody;
+        }
     }
 
     public JsonBinPacket(JsonTextBody textBody, SockMultiFile files) {
+        construct(textBody,files);
+    }
+
+    public JsonBinPacket(JsonTextBody textBody, SockFile file) {
+        construct(textBody,file);
+    }
+
+    private void construct(JsonTextBody textBody, SockFile file){
+        this.textBody = textBody;
+        this.file = file;
+        this.binBody = file.getBytes();
+        JsonTextBody textBodyAsObj = this.getTextBodyAsObj();
+        textBodyAsObj.setHeader(FILENAME_KEY, file.getFileName());
+        textBodyAsObj.setHeader(FILE_TYPE_KEY, 0);
+        if (file.isPart()){
+            JSONObject part = new JSONObject();
+            part.put("part",file.isPart());
+            part.put("total",file.getTotalLength());
+            part.put("start",file.getStartIndex());
+            part.put("end",file.getEndIndex());
+            textBodyAsObj.setHeader(FILE_PART_KEY, part);
+        }
+    }
+
+    private void construct(JsonTextBody textBody, SockMultiFile files){
         this.textBody = textBody;
         int totalLen = files.getTotalSizeOfFiles(null);
         ByteBuffer buffer = ByteBuffer.allocate(totalLen);
@@ -60,24 +95,6 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
         textBodyAsObj.setHeader(FILE_TYPE_KEY, 1);
     }
 
-    public JsonBinPacket(JsonTextBody textBody, SockFile file) {
-        this.textBody = textBody;
-        this.file = file;
-        this.binBody = file.getBytes();
-        JsonTextBody textBodyAsObj = this.getTextBodyAsObj();
-        textBodyAsObj.setHeader(FILENAME_KEY, file.getFileName());
-        textBodyAsObj.setHeader(FILE_TYPE_KEY, 0);
-        if (file.isPart()){
-            JSONObject part = new JSONObject();
-            part.put("part",file.isPart());
-            part.put("total",file.getTotalLength());
-            part.put("start",file.getStartIndex());
-            part.put("end",file.getEndIndex());
-            textBodyAsObj.setHeader(FILE_PART_KEY, part);
-        }
-    }
-
-
 
     @Override
     public byte protocolVersion() {
@@ -90,7 +107,7 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
     }
 
     @Override
-    public SockFile getFile() {
+    public SockFile toFile() {
         JSONObject headers = this.getTextBodyAsObj().getHeaders();
         Integer fileType = headers.getInteger(FILE_TYPE_KEY);
         if (fileType == null){
@@ -112,7 +129,7 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
             }
         }else {
             // 多文件解析方式
-            SockMultiFile multiFile = this.getMultiFile();
+            SockMultiFile multiFile = this.toMultiFile();
             if (multiFile != null && !multiFile.isEmpty()) {
                 file = multiFile.getFile(0);
             }
@@ -121,18 +138,7 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
     }
 
     @Override
-    public Map<String, Object> getFileBinaryDesc() {
-        return getTextBodyAsObj().getHeaders();
-    }
-
-    @Override
-    public byte[] getFileBinary() {
-        return getBinBodyAsBytes();
-    }
-
-
-    @Override
-    public SockMultiFile getMultiFile() {
+    public SockMultiFile toMultiFile() {
         if (multiFile == null) {
             JSONObject headers = this.getTextBodyAsObj().getHeaders();
             JSONArray fileNames = headers.getJSONArray(MULTI_FILENAMES_KEY);
@@ -165,4 +171,15 @@ public class JsonBinPacket extends JsonBasicPacket implements IFilePacket, IMult
         }
         return multiFile;
     }
+
+    @Override
+    public Map<String, Object> getFileBinaryDesc() {
+        return getTextBodyAsObj().getHeaders();
+    }
+
+    @Override
+    public byte[] getFileBinary() {
+        return getBinBodyAsBytes();
+    }
+
 }

@@ -23,7 +23,6 @@ public class SockMultiFile implements Iterable<SockFile>,Serializable {
         this.files = files;
     }
 
-
     public List<SockFile> getFiles(){
         return files;
     }
@@ -42,7 +41,7 @@ public class SockMultiFile implements Iterable<SockFile>,Serializable {
 
     /**
      * 获取文件总体积
-     * @param sizeUnit 体积单位 取值 K(kb),M(mb),G(gb),默认值是K
+     * @param sizeUnit 体积单位 取值B(byte),K(kb),M(mb),G(gb),默认值是B
      * @return 体积
      */
     public int getTotalSizeOfFiles(String sizeUnit){
@@ -54,11 +53,23 @@ public class SockMultiFile implements Iterable<SockFile>,Serializable {
             return totalLen;
         }
         return switch (sizeUnit) {
-            case "K" -> totalLen;
-            case "M" -> totalLen / 1024;
-            case "G" -> totalLen / 1024 / 1024;
-            default -> 0;
+            case "K" -> totalLen / 1024;
+            case "M" -> totalLen / 1024 / 1024;
+            case "G" -> totalLen / 1024 / 1024 / 1024;
+            default -> totalLen;
         };
+    }
+
+    public void part(){
+        int totalLen = 0;
+        for (SockFile file : this) {
+            file.setStartIndex(totalLen);
+            totalLen = totalLen + file.getSize();
+            file.setEndIndex(totalLen - 1);
+        }
+        for (SockFile file : this) {
+            file.setTotalLength(totalLen);
+        }
     }
 
     /**

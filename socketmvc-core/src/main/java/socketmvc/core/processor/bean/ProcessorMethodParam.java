@@ -60,7 +60,7 @@ public class ProcessorMethodParam {
                 @Override
                 public SockFile value(IContext context, IPacket packet) {
                     if (packet instanceof IFilePacket){
-                        return ((IFilePacket) packet).getFile();
+                        return ((IFilePacket) packet).toFile();
                     }
                     return null;
                 }
@@ -72,7 +72,7 @@ public class ProcessorMethodParam {
                 @Override
                 public SockMultiFile value(IContext context, IPacket packet) {
                     if (packet instanceof IMultiFilePacket){
-                        return ((IMultiFilePacket) packet).getMultiFile();
+                        return ((IMultiFilePacket) packet).toMultiFile();
                     }
                     return null;
                 }
@@ -83,7 +83,7 @@ public class ProcessorMethodParam {
             return new ValOptimizer<>() {
                 @Override
                 public Object value(IContext context, IPacket packet) {
-                    return packet.getTextBodyAsObj().toJavaObject(paramType);
+                    return packet.toBean(paramType);
                 }
             };
         }

@@ -25,7 +25,7 @@ public interface IFilePacket {
      * 获取文件
      * @return 文件
      */
-    default SockFile getFile(){
+    default SockFile toFile(){
         SockFile file = new SockFile(getFileBinary(),getFilename());
         JSONObject part = (JSONObject) this.getFileBinaryDesc().get(FILE_PART_KEY);
         if (part != null && part.getBooleanValue("part")){

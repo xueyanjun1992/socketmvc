@@ -106,14 +106,14 @@ public class CommandDispatcherFilter extends AbstractFilter {
 
     protected SockFile obtainFile(IPacket packet) {
         if (packet instanceof IFilePacket filePacket){
-            return filePacket.getFile();
+            return filePacket.toFile();
         }
         return null;
     }
 
     protected SockMultiFile obtainMultiFile(IPacket packet) {
         if (packet instanceof IMultiFilePacket filePacket){
-            return filePacket.getMultiFile();
+            return filePacket.toMultiFile();
         }
         return null;
     }
