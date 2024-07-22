@@ -29,7 +29,6 @@ public class WsClient {
         this.mvcConfig = mvcConfig;
     }
 
-
     public void connect() throws Exception {
 
         SocketMvcConfig.IpConfig ipConfig = mvcConfig.getIpConfig();
@@ -65,7 +64,10 @@ public class WsClient {
         }
 
         client = getWebSocketClient();
-        globalSocketChannel = new SocketChannel(client.getWsMsgHandler().getSession(), client.getWsMsgHandler().getPacketHandler());
+        globalSocketChannel = new SocketChannel(
+                client.getWsMsgHandler().getSession(),
+                client.getWsMsgHandler().getPacketHandler()
+        );
         // 连接到服务器
         client.connect();
     }

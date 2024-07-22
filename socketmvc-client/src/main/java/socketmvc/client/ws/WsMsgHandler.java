@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import socketmvc.client.context.SocketChannel;
 import socketmvc.client.context.ThreadSocketChannelHandler;
+import socketmvc.client.packets.SocketConnectedPacket;
 import socketmvc.client.session.SocketCliSession;
 import socketmvc.core.adapter.SocketComponentAdapter;
 import socketmvc.core.config.SocketMvcConfig;
@@ -50,6 +51,7 @@ public class WsMsgHandler {
         this.session = session;
     }
 
+
     public void onOpen(Short httpStatus, String statusMessage) {
         reconnecting = false;
         String printStr = """
@@ -59,6 +61,20 @@ public class WsMsgHandler {
                 --------------------------------------------------------------------------------------------------------
                 """.formatted(this.mvcConfig.getIpConfig().getHost(),this.session.getPort());
         System.out.println(printStr);
+        SocketChannel context = new SocketChannel(session, packetHandler);
+        SocketConnectedPacket packet = new SocketConnectedPacket(Math.toIntExact(httpStatus),statusMessage);
+        context.setPacket(packet);
+        context.setServerIpConfig(mvcConfig.getIpConfig());
+        ThreadSocketChannelHandler.set(context);
+
+        AntPathFilterChain filterChain = new AntPathFilterChain(componentAdapter.getFilters(context,packet));
+        try {
+            filterChain.doFilter(context, null);
+        }catch (Exception e) {
+            printErr("An exception occurred in the filter chain ===>", e);
+        } finally {
+            ThreadSocketChannelHandler.remove();
+        }
     }
 
 

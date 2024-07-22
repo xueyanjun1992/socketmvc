@@ -8,17 +8,24 @@ import java.util.Map;
 
 public class SocketClosePacket extends JsonSimplePacket {
 
+    private final Map<String,Object> property;
+
     public SocketClosePacket(){
         this.textBody = new JsonTextBody();
+        this.property = new HashMap<>();
         this.setCommand("/@socket-close");
     }
 
     public SocketClosePacket(Integer code,String reason){
-        Map<String, Object> body = new HashMap<>();
-        body.put("code",code);
-        body.put("reason",reason);
+        property = new HashMap<>();
+        property.put("code",code);
+        property.put("reason",reason);
         this.textBody = new JsonTextBody();
-        this.textBody.setBody(body);
+        this.textBody.setBody(property);
         this.setCommand("/@socket-close");
+    }
+
+    public void putProperty(String key,Object val){
+        this.property.put(key,val);
     }
 }

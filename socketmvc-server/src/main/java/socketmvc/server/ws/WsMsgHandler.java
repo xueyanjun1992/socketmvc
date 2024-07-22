@@ -117,12 +117,23 @@ public class WsMsgHandler implements IWsMsgHandler {
     }
 
     /**
-     * 当客户端发close flag时，会走这个方法
+     * 当客户端发close flag时或者服务端主动调用close方法{@link SocketChannel#close()}
+     * 会进入该回调函数
      */
     @Override
     public Object onClose(WsRequest wsRequest, byte[] bytes, ChannelContext channelContext) {
+        ChannelContext.CloseCode closeCode = channelContext.getCloseCode();
+        ChannelContext.CloseMeta closeMeta = channelContext.closeMeta;
         SocketChannel context = new SocketChannel(channelContext, wsRequest.isSslEncrypted() ? "wss" : "ws");
         SocketClosePacket packet = new SocketClosePacket();
+        packet.putProperty("clientIp",channelContext.getClientNode().getIp());
+        packet.putProperty("clientPort",channelContext.getClientNode().getPort());
+        if (closeCode != null){
+            packet.putProperty("code",closeCode.getValue());
+        }
+        if (closeMeta != null){
+            packet.putProperty("reason",closeMeta.getRemark());
+        }
         context.setPacket(packet);
         context.setServerContext(serverContext);
         ThreadSocketChannelHandler.set(context);
@@ -135,8 +146,11 @@ public class WsMsgHandler implements IWsMsgHandler {
             printErr("An exception occurred in the filter chain ===>", e);
             packet.getTextBodyAsObj().setBody(e.getLocalizedMessage());
         } finally {
+            if (ChannelContext.CloseCode.USER_CODE_10 == closeCode){
+                //服务端主动调用close {@link SocketChannel#close()}
+                context.send(packet);
+            }
             ThreadSocketChannelHandler.remove();
-            context.send(packet);
             context.close();
         }
         return null;
@@ -149,6 +163,8 @@ public class WsMsgHandler implements IWsMsgHandler {
     public Object onText(WsRequest wsRequest, String text, ChannelContext channelContext) {
         SocketChannel context = new SocketChannel(channelContext, wsRequest.isSslEncrypted() ? "wss" : "ws");
         SocketClosePacket packet = new SocketClosePacket(-99,"暂不支持text类型消息");
+        packet.putProperty("clientIp",channelContext.getClientNode().getIp());
+        packet.putProperty("clientPort",channelContext.getClientNode().getPort());
         context.send(packet);
         context.close();
         return null;
@@ -161,8 +177,7 @@ public class WsMsgHandler implements IWsMsgHandler {
         try {
             array = packetHandler.toByteBuffer(ioPacket.getPacket()).array();
         } catch (Exception e) {
-            printErr("",e);
-//            e.printStackTrace();
+            printErr("An exception occurred in the encodeSubProtocol function ===>",e);
         }
         return WsResponse.fromBytes(array);
     }
