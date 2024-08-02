@@ -2,6 +2,7 @@ package socketmvc.core.packets;
 
 import socketmvc.core.packets.basic.JsonBasicPacket;
 import socketmvc.core.packets.basic.impl.JsonBinPacket;
+import socketmvc.core.packets.basic.impl.JsonGzipPacket;
 import socketmvc.core.packets.basic.impl.JsonTextBody;
 import socketmvc.core.packets.basic.impl.JsonSimplePacket;
 import socketmvc.core.packets.biz.SockFile;
@@ -22,6 +23,14 @@ public class PacketStaticFactory {
 
     private static JsonTextBody createTextBody(Object param){
         return createTextBody(null,param);
+    }
+
+    public static JsonBasicPacket createGzipPacket(Object param){
+        return new JsonGzipPacket(createTextBody(param));
+    }
+
+    public static JsonBasicPacket createGzipPacket(String cmd,Object param){
+        return new JsonGzipPacket(createTextBody(cmd,param));
     }
 
     public static JsonBasicPacket createSimplePacket(Object param){

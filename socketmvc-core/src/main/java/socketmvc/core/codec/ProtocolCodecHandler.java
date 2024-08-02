@@ -19,6 +19,7 @@ public class ProtocolCodecHandler {
         protocolCodecMap.put(Protocol.JSON_TEXT_HEX_CONTENT.getVersion(), new JsonTextHexContentCodec());
         protocolCodecMap.put(Protocol.JSON_TEXT_BASE64_CONTENT.getVersion(), new JsonTextBase64ContentCodec());
         protocolCodecMap.put(Protocol.JSON_TEXT_BIN_CONTENT.getVersion(), new JsonTextBinContentCodec());
+        protocolCodecMap.put(Protocol.JSON_GZIP_TEXT_CONTENT.getVersion(), new JsonGzipTextContentCodec());
     }
 
     public void addProtocolCodec(Byte protocolVersion, IPacketCodec protocolCodec){

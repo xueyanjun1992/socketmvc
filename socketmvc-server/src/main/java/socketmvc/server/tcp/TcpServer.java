@@ -56,21 +56,20 @@ public class TcpServer extends TioServer{
 
     public void start(String serverIp, int serverPort) throws IOException {
         this.serverNode = new Node(serverIp, serverPort);
-        this.channelGroup = AsynchronousChannelGroup.withThreadPool(this.tioServerConfig.groupExecutor);
-        this.serverSocketChannel = AsynchronousServerSocketChannel.open(this.channelGroup);
-        this.serverSocketChannel.setOption(StandardSocketOptions.SO_REUSEADDR, true);
-        this.serverSocketChannel.setOption(StandardSocketOptions.SO_RCVBUF, 65536);
+        channelGroup = AsynchronousChannelGroup.withThreadPool(tioServerConfig.groupExecutor);
+        serverSocketChannel = AsynchronousServerSocketChannel.open(channelGroup);
+        serverSocketChannel.setOption(StandardSocketOptions.SO_REUSEADDR, true);
+        serverSocketChannel.setOption(StandardSocketOptions.SO_RCVBUF, 64 * 1024);
         InetSocketAddress listenAddress = null;
         if (StrUtil.isBlank(serverIp)) {
             listenAddress = new InetSocketAddress(serverPort);
         } else {
             listenAddress = new InetSocketAddress(serverIp, serverPort);
         }
-
-        this.serverSocketChannel.bind(listenAddress, 0);
-        AcceptCompletionHandler acceptCompletionHandler = this.tioServerConfig.getAcceptCompletionHandler();
-        this.serverSocketChannel.accept(this, acceptCompletionHandler);
-        this.tioServerConfig.startTime = System.currentTimeMillis();
+        serverSocketChannel.bind(listenAddress, 0);
+        AcceptCompletionHandler acceptCompletionHandler = tioServerConfig.getAcceptCompletionHandler();
+        serverSocketChannel.accept(this, acceptCompletionHandler);
+        tioServerConfig.startTime = System.currentTimeMillis();
 
         String printStr = """
                 

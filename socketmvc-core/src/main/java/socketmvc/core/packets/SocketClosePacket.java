@@ -13,6 +13,7 @@ public class SocketClosePacket extends JsonSimplePacket {
     public SocketClosePacket(){
         this.textBody = new JsonTextBody();
         this.property = new HashMap<>();
+        this.textBody.setBody(property);
         this.setCommand("/@socket-close");
     }
 

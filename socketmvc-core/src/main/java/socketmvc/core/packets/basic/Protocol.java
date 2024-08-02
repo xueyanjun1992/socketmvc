@@ -32,6 +32,12 @@ public enum Protocol {
             1 byte 协议类型 | 4 byte 文本内容长度 | 4 byte 二进制内容长度 | n byte 文本内容  | n byte 二进制内容
             示例：[1 , 44 , 1 , 0 , 0 , 112 , 23 , 0 , 0 , ... , ...]
                 该示例显示该消息文本段长度是300，二进制内容长度是6000;代表从字节数组的第10位开始到第300位结束是文本内容，从第301位到第6000位是二进制资源内容
+            """),
+    JSON_GZIP_TEXT_CONTENT(
+            (byte) 4,
+            "JSON_GZIP_TEXT_CONTENT", """
+            消息内容通过字符串传递,但内容是经过gzip压缩后的内容
+            1 byte 协议类型 | 4 byte 消息长度 | n byte 消息内容
             """);
 
     private final byte version;
@@ -62,6 +68,7 @@ public enum Protocol {
             case 1 -> JSON_TEXT_BASE64_CONTENT;
             case 2 -> JSON_TEXT_HEX_CONTENT;
             case 3 -> JSON_TEXT_BIN_CONTENT;
+            case 4 -> JSON_GZIP_TEXT_CONTENT;
             default -> null;
         };
     }

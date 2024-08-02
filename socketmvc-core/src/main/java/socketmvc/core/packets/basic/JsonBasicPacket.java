@@ -5,8 +5,6 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
 public abstract non-sealed class JsonBasicPacket implements IPacket {
-
-
     /**
      * 文本内容
      */

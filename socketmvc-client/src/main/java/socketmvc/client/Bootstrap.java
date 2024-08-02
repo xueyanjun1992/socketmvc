@@ -11,5 +11,6 @@ public class Bootstrap {
         DefMvcConfig defMvcConfig = new DefMvcConfig(wsIpConfig);
         WsClient wsClient = new WsClient(defMvcConfig);
         wsClient.connect();
+
     }
 }

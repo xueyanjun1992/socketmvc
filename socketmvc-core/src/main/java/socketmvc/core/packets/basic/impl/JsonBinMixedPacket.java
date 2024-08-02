@@ -22,7 +22,7 @@ import java.util.Map;
 public class JsonBinMixedPacket extends JsonBasicPacket implements IFilePacket, IMultiFilePacket, Serializable {
 
     @Serial
-    private static final long serialVersionUID = -8655453456889L;
+    private static final long serialVersionUID = -8655453456887L;
 
     // 规定当该key取值是 0的时候代表是单文件上传，1的时候代表多文件上传
     final static String FILE_TYPE_KEY = "@file-type";

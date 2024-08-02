@@ -12,6 +12,7 @@ import org.tio.websocket.server.WsServerConfig;
 import org.tio.websocket.server.WsTioServerListener;
 import org.tio.websocket.server.handler.IWsMsgHandler;
 import socketmvc.server.tcp.TcpServer;
+import socketmvc.server.tcp.TcpServerConfig;
 
 import java.io.IOException;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -79,7 +80,7 @@ public class WsServer {
         this.wsMsgHandler = wsMsgHandler;
         this.wsServerHandler = new WsServerHandler(wsServerConfig, wsMsgHandler);
         this.wsTioServerListener = new WsTioServerListener();
-        this.tioServerConfig = new TioServerConfig("SocketMvc Websocket Server", this.wsServerHandler, this.wsTioServerListener, tioExecutor, groupExecutor);
+        this.tioServerConfig = new TcpServerConfig("SocketMvc Websocket Server", this.wsServerHandler, this.wsTioServerListener, tioExecutor, groupExecutor);
         this.tioServerConfig.setHeartbeatTimeout(0L);
         this.tioServerConfig.setTioUuid(tioUuid);
         this.tioServerConfig.setReadBufferSize(132476);

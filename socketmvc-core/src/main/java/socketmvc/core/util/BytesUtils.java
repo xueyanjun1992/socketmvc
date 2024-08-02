@@ -1,6 +1,16 @@
 package socketmvc.core.util;
 
+import socketmvc.core.exception.CommonIOException;
+import socketmvc.core.exception.SockFileIOException;
+import socketmvc.core.packets.biz.SockFile;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 /**
  * Byte工具集
@@ -97,5 +107,41 @@ public class BytesUtils {
     }
 
 
+    /**
+     * 使用gzip压缩内容
+     * @param data 内容
+     * @return 压缩后的内容
+     * @throws CommonIOException io异常
+     */
+    public static byte[] compressGzip(byte[] data) {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        try (GZIPOutputStream gzip = new GZIPOutputStream(bos,1024)) {
+            gzip.write(data);
+        }catch (IOException e){
+            throw new CommonIOException(e);
+        }
+        return bos.toByteArray();
+    }
+
+    /**
+     * 使用gzip解压缩内容
+     * @param data 内容
+     * @return 解压缩后的内容
+     * @throws CommonIOException io异常
+     */
+    public static byte[] decompressGzip(byte[] data) {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        ByteArrayInputStream bis = new ByteArrayInputStream(data);
+        try (GZIPInputStream gzip = new GZIPInputStream(bis)) {
+            byte[] buffer = new byte[2048];
+            int len;
+            while ((len = gzip.read(buffer)) > 0) {
+                bos.write(buffer, 0, len);
+            }
+        }catch (IOException e){
+            throw new CommonIOException(e);
+        }
+        return bos.toByteArray();
+    }
 
 }

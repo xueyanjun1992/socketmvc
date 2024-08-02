@@ -100,12 +100,14 @@ public class JsonTextBody implements TextBody, Serializable {
         return TypeUtils.cast(param, clazz);
     }
 
+    @Override
     public <T> T toJavaObject(Type type) {
         Object param = getBody();
         return TypeUtils.cast(param,type);
         //return TypeUtils.cast(param, type, ParserConfig.getGlobalInstance());
     }
 
+    @Override
     public <T> T toJavaObject(TypeReference<T> type) {
         Object param = getBody();
         return TypeUtils.cast(param,type.getType());
