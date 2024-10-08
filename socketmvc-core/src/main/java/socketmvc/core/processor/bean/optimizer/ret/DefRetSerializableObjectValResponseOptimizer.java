@@ -7,7 +7,7 @@ import socketmvc.core.packets.basic.impl.JsonTextBody;
 import socketmvc.core.packets.basic.impl.JsonSimplePacket;
 import socketmvc.core.processor.bean.ProcessorMethodReturn;
 
-public class DefRetSerializableObjectValResponseOptimizer extends ProcessorMethodReturn.ValOptimizer {
+public class DefRetSerializableObjectValResponseOptimizer extends DefAbstractRetOptimizer<Object> {
 
     private final String returnName;
     public DefRetSerializableObjectValResponseOptimizer(String returnName) {
@@ -15,15 +15,10 @@ public class DefRetSerializableObjectValResponseOptimizer extends ProcessorMetho
     }
 
     @Override
-    public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getResponseKey();
-        JsonTextBody textBody = new JsonTextBody();
-        textBody.setResponseKey(callback);
-        textBody.setResponse(true);
-
+    public IPacket doValue(IContext context, IPacket packet, Object returnVal, JsonTextBody responseTextBody) {
         JSONObject body = new JSONObject();
         body.put(returnName,returnVal);
-        textBody.setBody(body);
-        return new JsonSimplePacket(textBody);
+        responseTextBody.setBody(body);
+        return new JsonSimplePacket(responseTextBody);
     }
 }

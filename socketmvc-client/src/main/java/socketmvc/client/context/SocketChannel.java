@@ -114,6 +114,20 @@ public class SocketChannel implements IContext {
     }
 
     /**
+     * 发送响应包
+     * @param response
+     */
+    public void response(IPacket response) {
+        IPacket packet = this.getThreadPacket();
+        if (packet != null) {
+            response.setCommand(packet.getCommand());
+            response.setResponseKey(packet.getResponseKey());
+            response.setResponsePkt(true);
+        }
+        target.send(packetHandler.toByteBuffer(response));
+    }
+
+    /**
      * 关闭当前context
      * 注意：关闭意味着彻底抛弃链接，关闭后就不能再发送消息了
      */
@@ -152,24 +166,21 @@ public class SocketChannel implements IContext {
         }
         // 当前要发送的数据包中未标识cmd命令码的情况下
         if (StringUtils.isEmpty(packet.getCommand())){
-            // 优先从本context对象中取持有的数据包，将要发送的包的cmd与context数据包设置为一致
-            boolean success = setPacketCmd(this.getPacket(), packet);
-            if (!success){
-                // 当从本context设置cmd失败后, 从线程对象中获取当前线程持有的context,并再次尝试设置cmd
-                SocketChannel threadContext = ThreadSocketChannelHandler.get();
-                if (threadContext != null){
-                    setPacketCmd(threadContext.getPacket(),packet);
-                }
+            IPacket threadPacket = getThreadPacket();
+            if (threadPacket != null){
+                packet.setCommand(threadPacket.getCommand());
             }
         }
         return packet;
     }
 
-    private boolean setPacketCmd(IPacket origin,IPacket target){
-        if (origin != null){
-            target.setCommand(origin.getCommand());
-            return true;
+    private IPacket getThreadPacket(){
+        if (this.packet == null){
+            SocketChannel threadCxt = ThreadSocketChannelHandler.get();
+            if (threadCxt != null){
+                return threadCxt.getThreadPacket();
+            }
         }
-        return false;
+        return this.packet;
     }
 }

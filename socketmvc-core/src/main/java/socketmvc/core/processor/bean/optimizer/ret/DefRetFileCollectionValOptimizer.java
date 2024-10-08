@@ -13,24 +13,16 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class DefRetFileCollectionValOptimizer extends ProcessorMethodReturn.ValOptimizer {
+public class DefRetFileCollectionValOptimizer extends DefAbstractRetOptimizer<Collection<File>> {
 
-    @SuppressWarnings("unchecked")
     @Override
-    public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getResponseKey();
-        JsonTextBody textBody = new JsonTextBody();
-        textBody.setResponseKey(callback);
-        textBody.setResponse(true);
-
-        Collection<File> files = (Collection<File>) returnVal;
+    public IPacket doValue(IContext context, IPacket packet, Collection<File> files, JsonTextBody responseTextBody) {
         List<SockFile> sockFiles = new ArrayList<>(files.size());
-
         for (File file : files) {
             sockFiles.add(new SockFile(file));
         }
-
         SockMultiFile multiFile = new SockMultiFile(sockFiles);
-        return new JsonBinPacket(textBody , multiFile);
+        return new JsonBinPacket(responseTextBody , multiFile);
     }
+
 }

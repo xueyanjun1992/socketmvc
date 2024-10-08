@@ -11,18 +11,11 @@ import socketmvc.core.processor.bean.ProcessorMethodReturn;
 import java.util.Arrays;
 import java.util.List;
 
-public class DefRetSockFileArrValOptimizer extends ProcessorMethodReturn.ValOptimizer {
+public class DefRetSockFileArrValOptimizer extends DefAbstractRetOptimizer<SockFile[]> {
     @Override
-    public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getResponseKey();
-        JsonTextBody textBody = new JsonTextBody();
-        textBody.setResponseKey(callback);
-        textBody.setResponse(true);
-
-        SockFile[] files = (SockFile[]) returnVal;
+    public IPacket doValue(IContext context, IPacket packet, SockFile[] files, JsonTextBody responseTextBody) {
         List<SockFile> sockFiles = Arrays.asList(files);
-
         SockMultiFile multiFile = new SockMultiFile(sockFiles);
-        return new JsonBinPacket(textBody , multiFile);
+        return new JsonBinPacket(responseTextBody , multiFile);
     }
 }

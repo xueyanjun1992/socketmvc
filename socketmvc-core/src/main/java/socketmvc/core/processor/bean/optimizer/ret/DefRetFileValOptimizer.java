@@ -8,15 +8,12 @@ import socketmvc.core.packets.biz.SockFile;
 import socketmvc.core.processor.bean.ProcessorMethodReturn;
 
 import java.io.File;
+import java.util.Collection;
 
-public class DefRetFileValOptimizer extends ProcessorMethodReturn.ValOptimizer {
+public class DefRetFileValOptimizer extends DefAbstractRetOptimizer<File>{
     @Override
-    public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getResponseKey();
-        JsonTextBody textBody = new JsonTextBody();
-        textBody.setResponseKey(callback);
-        textBody.setResponse(true);
-        SockFile sockFile = new SockFile((File) returnVal);
-        return new JsonBinPacket(textBody , sockFile);
+    public IPacket doValue(IContext context, IPacket packet, File returnVal, JsonTextBody responseTextBody) {
+        SockFile sockFile = new SockFile(returnVal);
+        return new JsonBinPacket(responseTextBody , sockFile);
     }
 }

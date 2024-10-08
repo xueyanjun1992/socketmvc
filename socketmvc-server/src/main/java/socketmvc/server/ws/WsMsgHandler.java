@@ -104,11 +104,11 @@ public class WsMsgHandler implements IWsMsgHandler {
         try {
             filterChain.doFilter(context, null);
         }catch (ResponseException re){
-            printErr("An exception occurred in the filter chain ===>", re);
+            printErr("An exception occurred in the filter chain ===> cmd:"+imPacket.getCommand(), re);
             return WsResponse.fromBytes(packetHandler.toByteBuffer(
                     new ErrorPacket(re.getResponseMsg(),imPacket.getResponseKey())).array());
         } catch (Exception e) {
-            printErr("An exception occurred in the filter chain ===>", e);
+            printErr("An exception occurred in the filter chain ===> cmd:"+imPacket.getCommand(), e);
             return WsResponse.fromBytes(packetHandler.toByteBuffer(new ErrorPacket(e,imPacket)).array());
         } finally {
             ThreadSocketChannelHandler.remove();

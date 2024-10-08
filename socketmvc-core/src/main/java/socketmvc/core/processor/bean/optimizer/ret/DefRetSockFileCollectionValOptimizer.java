@@ -11,26 +11,16 @@ import socketmvc.core.processor.bean.ProcessorMethodReturn;
 import java.util.Collection;
 import java.util.List;
 
-public class DefRetSockFileCollectionValOptimizer extends ProcessorMethodReturn.ValOptimizer {
-
-    @SuppressWarnings("unchecked")
+public class DefRetSockFileCollectionValOptimizer extends DefAbstractRetOptimizer<Collection<SockFile>> {
     @Override
-    public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getResponseKey();
-        JsonTextBody textBody = new JsonTextBody();
-        textBody.setResponseKey(callback);
-        textBody.setResponse(true);
-
-        Collection<SockFile> files = (Collection<SockFile>) returnVal;
-
+    public IPacket doValue(IContext context, IPacket packet, Collection<SockFile> files, JsonTextBody responseTextBody) {
         List<SockFile> sockFiles;
         if (files instanceof List<SockFile>){
             sockFiles = (List<SockFile>) files;
         }else {
             sockFiles = files.stream().toList();
         }
-
         SockMultiFile multiFile = new SockMultiFile(sockFiles);
-        return new JsonBinPacket(textBody , multiFile);
+        return new JsonBinPacket(responseTextBody , multiFile);
     }
 }

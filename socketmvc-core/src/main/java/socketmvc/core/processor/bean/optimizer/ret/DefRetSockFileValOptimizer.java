@@ -7,13 +7,11 @@ import socketmvc.core.packets.basic.impl.JsonTextBody;
 import socketmvc.core.packets.biz.SockFile;
 import socketmvc.core.processor.bean.ProcessorMethodReturn;
 
-public class DefRetSockFileValOptimizer extends ProcessorMethodReturn.ValOptimizer {
+import java.util.Collection;
+
+public class DefRetSockFileValOptimizer extends DefAbstractRetOptimizer<SockFile>{
     @Override
-    public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getResponseKey();
-        JsonTextBody textBody = new JsonTextBody();
-        textBody.setResponseKey(callback);
-        textBody.setResponse(true);
-        return new JsonBinPacket(textBody, (SockFile)returnVal);
+    public IPacket doValue(IContext context, IPacket packet, SockFile returnVal, JsonTextBody responseTextBody) {
+        return new JsonBinPacket(responseTextBody, returnVal);
     }
 }

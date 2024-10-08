@@ -17,7 +17,7 @@ import java.nio.ByteBuffer;
 import java.util.concurrent.Executor;
 
 public class TcpDecodeRunnable extends DecodeRunnable {
-    private static final Logger log = LoggerFactory.getLogger(DecodeRunnable.class);
+    private static final Logger log = LoggerFactory.getLogger(TcpDecodeRunnable.class);
     private ChannelContext channelContext = null;
     private TioConfig tioConfig = null;
     /**
@@ -118,7 +118,7 @@ public class TcpDecodeRunnable extends DecodeRunnable {
                     if (log.isDebugEnabled()) {
                         log.debug("{} 本次解码失败, 已经连续{}次解码失败，参与解码的数据长度共{}字节", channelContext, channelStat.decodeFailCount, readableLength);
                     }
-                    if (channelStat.decodeFailCount > 300){
+                    if (channelStat.decodeFailCount > 500){
                         log.error("{} 本次解码失败, 已经连续{}次解码失败，参与解码的数据长度共{}字节,有攻击嫌疑", channelContext, channelStat.decodeFailCount, readableLength);
                         throw new TioDecodeException("连续解码失败次数过多");
                     }

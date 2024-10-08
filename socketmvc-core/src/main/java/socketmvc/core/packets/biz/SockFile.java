@@ -7,7 +7,6 @@ import java.io.*;
 public class SockFile implements Serializable, Comparable<SockFile> {
 
     private String fileName;
-    private byte[] bytes;
     private InputStream in;
     private final int size;
     /*isPart标识是否是大文件的一部分*/
@@ -21,7 +20,7 @@ public class SockFile implements Serializable, Comparable<SockFile> {
 
 
     public SockFile(byte[] bytes, String fileName) {
-        this.bytes = bytes;
+        this.in = new ByteArrayInputStream(bytes);
         this.fileName = fileName;
         this.size = bytes.length;
     }
@@ -46,22 +45,21 @@ public class SockFile implements Serializable, Comparable<SockFile> {
 
     public void transferTo(OutputStream toStream){
         InputStream inputStream = getInputStream();
-        WrapExceptionSupplier.handleAsCheckedException(()->inputStream.transferTo(toStream));
+        WrapExceptionSupplier.handleAsCheckedException(()->{
+            try(inputStream;toStream){
+                inputStream.transferTo(toStream);
+            }
+            return 1;
+        });
     }
 
 
     public InputStream getInputStream(){
-        if (in == null){
-            in = new ByteArrayInputStream(bytes);
-        }
         return in;
     }
 
     public byte[] getBytes(){
-        if (bytes == null && in != null){
-            bytes =  WrapExceptionSupplier.handleAsCheckedException(()-> in.readAllBytes());
-        }
-        return bytes;
+        return WrapExceptionSupplier.handleAsCheckedException(()-> in.readAllBytes());
     }
 
     public String getFileName() {

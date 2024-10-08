@@ -6,28 +6,20 @@ import socketmvc.core.packets.basic.impl.JsonBinPacket;
 import socketmvc.core.packets.basic.impl.JsonTextBody;
 import socketmvc.core.packets.biz.SockFile;
 import socketmvc.core.packets.biz.SockMultiFile;
-import socketmvc.core.processor.bean.ProcessorMethodReturn;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DefRetFileArrValOptimizer extends ProcessorMethodReturn.ValOptimizer {
+public class DefRetFileArrValOptimizer extends DefAbstractRetOptimizer<File[]> {
+
     @Override
-    public IPacket value(IContext context, IPacket packet, Object returnVal) {
-        String callback = packet.getResponseKey();
-        JsonTextBody textBody = new JsonTextBody();
-        textBody.setResponseKey(callback);
-        textBody.setResponse(true);
-
-        File[] files = (File[]) returnVal;
+    public IPacket doValue(IContext context, IPacket packet, File[] files, JsonTextBody responseTextBody) {
         List<SockFile> sockFiles = new ArrayList<>(files.length);
-
         for (File file : files) {
             sockFiles.add(new SockFile(file));
         }
-
         SockMultiFile multiFile = new SockMultiFile(sockFiles);
-        return new JsonBinPacket(textBody , multiFile);
+        return new JsonBinPacket(responseTextBody , multiFile);
     }
 }
