@@ -1,5 +1,6 @@
 package socketmvc.core.packets;
 
+import socketmvc.core.exception.ResponseException;
 import socketmvc.core.packets.basic.IPacket;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -106,6 +107,9 @@ public class ResponseFuture implements Future<IPacket> {
             threads.add(Thread.currentThread());
             LockSupport.parkNanos(unit.toNanos(timeout));
         }
+        if (this.pkt instanceof ErrorPacket){
+            throw new ResponseException(this.pkt.getTextBodyAsStr());
+        }
         return this.pkt;
     }
 
@@ -113,6 +117,9 @@ public class ResponseFuture implements Future<IPacket> {
         if (this.pkt == null){
             threads.add(Thread.currentThread());
             LockSupport.park();
+        }
+        if (this.pkt instanceof ErrorPacket){
+            throw new ResponseException(this.pkt.getTextBodyAsStr());
         }
         return pkt;
     }
@@ -124,6 +131,9 @@ public class ResponseFuture implements Future<IPacket> {
             if (this.pkt == null){
                 throw new TimeoutException("obtain response timeout, key is :" + this.responseKey);
             }
+        }
+        if (this.pkt instanceof ErrorPacket){
+            throw new ResponseException(this.pkt.getTextBodyAsStr());
         }
         return this.pkt;
     }

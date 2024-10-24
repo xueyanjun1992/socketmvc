@@ -19,7 +19,6 @@ import socketmvc.core.processor.bean.ProcessorMethodParam;
 import socketmvc.core.processor.bean.ProcessorMethodReturn;
 import socketmvc.core.util.ClassUtils;
 import socketmvc.core.util.StringUtils;
-
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Type;
 import java.util.List;
@@ -145,8 +144,10 @@ public class CommandDispatcherFilter extends AbstractFilter {
             Object result = processorMethod.invoke(parameters);
             ProcessorMethodReturn.ValOptimizer optimizer = methodReturn.getOptimizer();
             if (optimizer != null){
-                IPacket imPacket = optimizer.value(context, packet, result);
-                context.send(imPacket);
+                IPacket returnPkt = optimizer.value(context, packet, result);
+                if (returnPkt != null){
+                    context.send(returnPkt);
+                }
             }
         }catch (SocketMvcBaseException xe){
             // 响应异常时，直接抛出，避免循环异常
