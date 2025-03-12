@@ -19,6 +19,7 @@ import java.util.*;
 public class ProcessorMethodHandler {
 
     private final Map<String, ProcessorMethod> PROCESSOR_METHOD_MAP = new HashMap<>();
+    private final boolean isWindows = System.getProperty("os.name").toLowerCase().contains("windows");
 
     public void init(Collection<String> packages) throws Exception {
 
@@ -94,20 +95,22 @@ public class ProcessorMethodHandler {
     protected ProcessorMethod createProcessorMethod(Processor<?> processor, Method method) throws Exception {
         SocketCommand commandAnnotation = method.getAnnotation(SocketCommand.class);
         if (commandAnnotation != null) {
-
             String methodCmd = commandAnnotation.value();
             boolean methodCmdIsRoot = commandAnnotation.root();
             if (!methodCmdIsRoot){
                 String rootCmd = Optional.ofNullable(processor.getCommand()).orElse("/");
                 if (!rootCmd.startsWith("/@")){
-                    methodCmd = Path.of("/",rootCmd, methodCmd).toString();
+                    methodCmd = Path.of("/##",rootCmd, methodCmd).normalize().toString();
                 }else {
                     methodCmd = rootCmd + methodCmd;
                 }
             }else {
-                methodCmd = Path.of("/", methodCmd).toString();
+                methodCmd = Path.of("/##", methodCmd).normalize().toString();
             }
-
+            if(isWindows){
+                methodCmd = methodCmd.replace("\\", "/");
+            }
+            methodCmd = methodCmd.replace("/##","");
             return new ProcessorMethod(methodCmd, processor, method);
         }
         return null;

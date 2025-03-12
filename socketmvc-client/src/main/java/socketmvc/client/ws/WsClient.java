@@ -10,6 +10,7 @@ import socketmvc.client.context.SocketChannel;
 import socketmvc.client.session.SocketCliSession;
 import socketmvc.core.codec.IPacketCodec;
 import socketmvc.core.config.SocketMvcConfig;
+import socketmvc.core.exception.UnknownException;
 import socketmvc.core.filter.IFilter;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.ByteBuffer;
@@ -155,12 +156,12 @@ public class WsClient {
                                     wsMsgHandler.onError(ex);
                                 }
                             },
-                            e -> wsMsgHandler.onError(new RuntimeException(e.msg)),
+                            e -> wsMsgHandler.onError(new UnknownException(e.msg)),
                             e-> {
                                 if (e instanceof Exception){
                                     wsMsgHandler.onError((Exception) e);
                                 }else {
-                                    wsMsgHandler.onError(new RuntimeException(e));
+                                    wsMsgHandler.onError(new UnknownException(e));
                                 }
                             }
                     )
@@ -182,12 +183,9 @@ public class WsClient {
 
         public void reconnect() {
             try {
-                if (client == null){
-                    createTioWsClient(this.ipConfig.getHost(),this.wsMsgHandler);
-                    client.connect();
-                    return;
+                if (client != null){
+                    close("client reconnect");
                 }
-                client.close();
                 createTioWsClient(this.ipConfig.getHost(),this.wsMsgHandler);
                 client.connect();
             } catch (Exception e) {
@@ -200,12 +198,28 @@ public class WsClient {
         }
 
         public boolean isConnected() {
+            if (client == null){
+                return false;
+            }
+            if(client.getWs() == null){
+                return false;
+            }
             int readyState = client.getWs().getReadyState();
             return readyState == WebSocket.OPEN;
         }
 
         public void close() {
-            client.getWs().close(1000,"client actively close");
+            close("client actively close");
+        }
+
+        public void close(String reason) {
+            if (client != null){
+                if (client.getWs() != null){
+                    client.getWs().close(1000,reason);
+                }
+                client.close();
+                client = null;
+            }
         }
 
         public int getPort(){

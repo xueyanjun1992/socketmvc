@@ -141,11 +141,21 @@ public class WsMsgHandler {
                 // 正在连接的情况排除,保证只有一个线程在同一时间去尝试连接服务器
                 return;
             }
-            // 等待3s后再次尝试重连
-            reconnecting = true;
-            LockSupport.parkNanos(3000L * 1000000);
-            session.reconnect();
-            reconnecting = false;
+            synchronized (WsMsgHandler.class){
+                if(session.isConnected()){
+                    // 已连接成功
+                    return;
+                }
+                if(reconnecting){
+                    // 正在连接的情况排除,保证只有一个线程在同一时间去尝试连接服务器
+                    return;
+                }
+                // 等待3s后再次尝试重连
+                reconnecting = true;
+                LockSupport.parkNanos(2000L * 1000000);
+                session.reconnect();
+                reconnecting = false;
+            }
         }
     }
 
