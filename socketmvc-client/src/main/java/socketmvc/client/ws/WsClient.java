@@ -14,10 +14,7 @@ import socketmvc.core.exception.UnknownException;
 import socketmvc.core.filter.IFilter;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.ByteBuffer;
-import java.util.Collection;
-import java.util.LinkedHashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 public class WsClient {
     private static final Logger log = LoggerFactory.getLogger(WsClient.class);
@@ -25,9 +22,14 @@ public class WsClient {
     protected SocketMvcConfig mvcConfig;
     protected WsIoClient client;
     protected SocketChannel globalSocketChannel;
+    protected Map<String, String> httpHeaders;
 
     public WsClient(SocketMvcConfig mvcConfig) {
         this.mvcConfig = mvcConfig;
+    }
+    public WsClient(SocketMvcConfig mvcConfig,Map<String, String> httpHeaders) {
+        this.mvcConfig = mvcConfig;
+        this.httpHeaders = httpHeaders;
     }
 
     public void connect() throws Exception {
@@ -78,7 +80,7 @@ public class WsClient {
     }
 
     private WsIoClient getWebSocketClient() throws Exception {
-        WsIoClient client = new WsIoClient(mvcConfig);
+        WsIoClient client = new WsIoClient(mvcConfig,httpHeaders);
         // 创建WebSocket客户端实例
         client.wsMsgHandler.setSession(new SocketCliSession() {
             @Override
@@ -127,17 +129,20 @@ public class WsClient {
 
         private final SocketMvcConfig.IpConfig ipConfig;
         private final WsMsgHandler wsMsgHandler;
+        private final Map<String,String> httpHeaders;
         private org.tio.websocket.client.WsClient client;
 
-        public WsIoClient(SocketMvcConfig mvcConfig) throws Exception {
+        public WsIoClient(SocketMvcConfig mvcConfig,Map<String, String> httpHeaders) throws Exception {
             this.ipConfig = mvcConfig.getIpConfig();
             this.wsMsgHandler = new WsMsgHandler(mvcConfig);
+            this.httpHeaders = httpHeaders;
             this.createTioWsClient(this.ipConfig.getHost(),this.wsMsgHandler);
         }
 
         private void createTioWsClient(String serverUrl, WsMsgHandler wsMsgHandler) throws Exception {
             client = org.tio.websocket.client.WsClient.create(
                     serverUrl,
+                    httpHeaders,
                     new WsClientConfig(
                             e -> wsMsgHandler.onOpen((short) 101,"Switching Protocols"),
                             e -> {

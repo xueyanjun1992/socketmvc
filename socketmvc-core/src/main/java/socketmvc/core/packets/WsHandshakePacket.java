@@ -6,6 +6,7 @@ import org.tio.http.common.HttpResponse;
 import socketmvc.core.packets.basic.impl.JsonTextBody;
 import socketmvc.core.packets.basic.impl.JsonSimplePacket;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class WsHandshakePacket extends JsonSimplePacket {
@@ -16,7 +17,18 @@ public class WsHandshakePacket extends JsonSimplePacket {
 
     public WsHandshakePacket(HttpRequest httpRequest, HttpResponse httpResponse, ChannelContext channelContext) {
         super(new JsonTextBody());
-        this.textBody.setBody(httpRequest.getHeaders());
+        Map<String, Object[]> params = httpRequest.getParams();
+        Map<String,Object> body = new HashMap<>();
+        params.forEach((k,v)->{
+           if(v.length == 1){
+               body.put(k,v[0]);
+           } else if (v.length > 1) {
+               body.put(k,v);
+           }
+        });
+        this.textBody.setBody(body);
+        Map<String, String> headers = httpRequest.getHeaders();
+        headers.forEach((k,v)-> this.textBody.setHeader(k,v));
         this.httpRequest = httpRequest;
         this.setHandshakeFlag((byte)0);
     }

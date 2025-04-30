@@ -30,13 +30,13 @@
             <dependency>
                 <groupId>org.t-io</groupId>
                 <artifactId>tio-core</artifactId>
-                <version>3.8.5.v20230901-RELEASE</version>
+                <version>3.8.6.v20240801-RELEASE</version>
             </dependency>
 
             <dependency>
                 <groupId>org.t-io</groupId>
                 <artifactId>tio-websocket-server</artifactId>
-                <version>3.8.5.v20230901-RELEASE</version>
+                <version>3.8.6.v20240801-RELEASE</version>
             </dependency>
 
             <!-- log framework start -->

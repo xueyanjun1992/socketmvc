@@ -32,6 +32,10 @@ public class SocketMvcSpringSupportConfig extends BatchIpSocketMvcConfig {
 
     private List<Class<?>> processorClasses;
 
+    private final FilterHandler filterHandler = new FilterHandler();
+
+    private final ProtocolCodecHandler protocolCodecHandler = new ProtocolCodecHandler();
+
     public void setSocketMvcSpringConfig(Collection<SocketMvcSpringConfig> socketMvcSpringConfigs) {
         this.socketMvcSpringConfigs = socketMvcSpringConfigs;
     }
@@ -95,7 +99,7 @@ public class SocketMvcSpringSupportConfig extends BatchIpSocketMvcConfig {
      */
     @Override
     public ProtocolCodecHandler getProtocolCodecHandler() {
-        return new ProtocolCodecHandler();
+        return protocolCodecHandler;
     }
 
     /**
@@ -105,7 +109,7 @@ public class SocketMvcSpringSupportConfig extends BatchIpSocketMvcConfig {
      */
     @Override
     public FilterHandler getFilterHandler() {
-        return new FilterHandler();
+        return filterHandler;
     }
 
     @Component

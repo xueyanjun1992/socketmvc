@@ -22,7 +22,7 @@ import java.nio.ByteBuffer;
 
 public class TcpMsgHandler implements TioServerHandler {
 
-    private final Logger logger = LoggerFactory.getLogger(CommandDispatcherFilter.class);
+    private final Logger logger = LoggerFactory.getLogger(TcpMsgHandler.class);
 
     private final IServerContext serverContext;
 

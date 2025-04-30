@@ -79,7 +79,7 @@ public class WsServer {
         this.wsServerConfig = wsServerConfig;
         this.wsMsgHandler = wsMsgHandler;
         this.wsServerHandler = new WsServerHandler(wsServerConfig, wsMsgHandler);
-        this.wsTioServerListener = new WsTioServerListener();
+        this.wsTioServerListener = new WsServerListener();
         this.tioServerConfig = new TcpServerConfig("SocketMvc Websocket Server", this.wsServerHandler, this.wsTioServerListener, tioExecutor, groupExecutor);
         this.tioServerConfig.setHeartbeatTimeout(0L);
         this.tioServerConfig.setTioUuid(tioUuid);
