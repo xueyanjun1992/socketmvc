@@ -1,6 +1,6 @@
 ---
 
-# 🚀 SocketMVC
+## 🚀 SocketMVC
 
 SocketMVC 是一个基于 Java 的高性能网络通信框架，专注于为 WebSocket 和 TCP/UDP 协议下的实时消息交互提供一套优雅、高效的解决方案。其设计理念深受 **Spring MVC** 启发 —— 正如 Spring MVC 简化了 HTTP 接口开发，SocketMVC 则致力于简化 WebSocket 与 TCP 协议下的消息处理流程。
 
