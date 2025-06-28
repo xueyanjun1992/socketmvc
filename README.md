@@ -69,31 +69,22 @@ SocketMVC 提供了强大的 **过滤器链机制（Filter Chain）**，灵感�
 ### 🔧 自定义 Filter 示例
 
 ```java
-public class CommandDispatcherFilter extends AbstractFilter {
+// 身份认证过滤器
+public class AuthenticationFilter extends AbstractFilter {
 
-    private final Logger logger = LoggerFactory.getLogger(CommandDispatcherFilter.class);
+    private final Logger logger = LoggerFactory.getLogger(AuthenticationFilter.class);
 
     @Override
     public void doFilter(IContext context, Object other, IFilterChain filterChain) {
         IPacket packet = context.getPacket();
 
-        // 如果是响应包，则结束等待并返回
-        if (packet.isResponsePkt()) {
-            ResponseFuture.finish(packet);
+        // 身份认证逻辑（这里简单假设某个属性不为空就认为验证通过，实际不应该这么写）
+        if (context.getAttr("u-token") != null) {
+            filterChain.doFilter(context, other);
             return;
         }
-
-        // 查找匹配的处理器方法
-        ProcessorMethod processorMethod = obtainProcessorMethod(context, packet);
-        if (processorMethod != null) {
-            logger.debug("找到命令处理器: {}", processorMethod.getName());
-            dispatch(context, packet, processorMethod);
-        } else {
-            logger.warn("未找到与命令 [{}] 匹配的处理器", packet.getCommand());
-        }
-
-        // 继续执行后续过滤器
-        filterChain.doFilter(context, other);
+        // 身份验证未通过，关闭连接
+        context.close();
     }
 
     @Override
