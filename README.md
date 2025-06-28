@@ -12,7 +12,7 @@ SocketMVC 是一个基于 Java 的高性能网络通信框架，专注于为 Web
 
 ## 📌 为什么叫 SocketMVC？
 
-SocketMVC 的命名源自我们对经典架构模式的致敬：
+SocketMVC 的命名源自我个人对经典架构模式的致敬：
 
 - **Spring MVC** 解决了 HTTP 请求的路由、参数解析和控制器处理问题；
 - 而 **SocketMVC** 将这一思想带入到 WebSocket 和 TCP 通信领域中，通过命令路由（Command Mapping）机制，将指令字符串与业务处理器绑定，支持类似 Spring MVC 的注解驱动开发风格。
